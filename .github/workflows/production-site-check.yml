@@ -6,13 +6,21 @@ on:
       - '.github/workflows/production-site-check.yml'
       - '译者决策工作台_公开双模式版/atelier-core.html'
       - '译者决策工作台_公开双模式版/atelier.html'
+      - '译者决策工作台_公开双模式版/subtitle-editor.html'
+      - '译者决策工作台_公开双模式版/knowledge-*'
+      - '译者决策工作台_公开双模式版/knowledge.css'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   live-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     steps:
+      - name: Checkout the revision to verify
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Check live production pages and scripts
         run: |
           set -euo pipefail
@@ -30,3 +38,26 @@ jobs:
           grep -q '标为疑问' /tmp/atelier-core.html
           grep -q 'tw-deletions' /tmp/atelier-review-enhancements.js
           echo 'Production HTML and enhancement assets are reachable.'
+      - name: Verify evidence integration on the production domain
+        working-directory: 译者决策工作台_公开双模式版
+        run: |
+          set -euo pipefail
+          BASE=https://translator-workplace.vercel.app
+          for attempt in {1..10}; do
+            matches=true
+            for name in atelier-core.html subtitle-editor.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
+              if ! curl --fail --silent --show-error --max-time 8 "$BASE/$name?rev=$GITHUB_SHA" -o "/tmp/production-$name" ||
+                 ! cmp --silent "$name" "/tmp/production-$name"; then
+                echo "$name does not yet match $GITHUB_SHA"
+                matches=false
+                break
+              fi
+            done
+            if "$matches"; then
+              echo "Production evidence assets match $GITHUB_SHA"
+              exit 0
+            fi
+            if [ "$attempt" -lt 10 ]; then sleep 15; fi
+          done
+          echo "::error::Production assets did not match the checked-out revision."
+          exit 1
