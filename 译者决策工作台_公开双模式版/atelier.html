@@ -238,7 +238,7 @@ function show(){
   if(!d.getElementById('th-navigation-swap-loader')){
    const layout=d.createElement('script');
    layout.id='th-navigation-swap-loader';
-   layout.src='/transhelper-navigation-swap.js?v=1';
+   layout.src='/transhelper-navigation-swap.js?v=knowledge-1';
    layout.onerror=()=>console.warn('Navigation swap unavailable; original layout remains usable.');
    d.head.appendChild(layout);
   }
@@ -317,7 +317,7 @@ setTimeout(()=>{
 (function(){
  const URL='/subtitle-editor.html';
  function install(doc){
-  if(!doc||doc.__thSubtitleRouteInstalled)return;
+  if(!doc||doc.__thSubtitleRouteInstalled||doc.getElementById('stageContent'))return;
   doc.__thSubtitleRouteInstalled=true;
   doc.addEventListener('click',function(e){
    const btn=e.target.closest&&e.target.closest('#openSubtitleProject,#importVideo,[data-open-subtitle-editor]');

@@ -70,7 +70,7 @@ async function cloudSnapshot(){
 }
 $('download').onclick=async()=>{
  if(busy)return;disable(true);
- try{const s=await cloudSnapshot();if(!confirm('从云端恢复将替换该浏览器的所有本地翻译项目。确认继续吗？'))return;
+ try{const s=await cloudSnapshot();if(!confirm('从云端恢复将替换当前账户的本地项目、知识库及引用。确认继续吗？'))return;
  const previous=localStorage.getItem(KEY);
  if(previous)saveFile(filename('workspace-before-cloud-restore'),previous);
  localStorage.setItem(KEY,s.raw);const current=autoPrefs();const email=$('identity').textContent.replace(/^当前账户：/,'');localStorage.setItem(AUTO_KEY,JSON.stringify({email,updatedAt:s.time,hash:await fingerprint(s.raw),enabled:current?.email===email?current.enabled!==false:true,conflict:false}));showAuto();note('云端工作区已恢复。返回工作台并刷新页面即可读取项目。');$('cloudtime').textContent='云端更新时间：'+new Date(s.time).toLocaleString();

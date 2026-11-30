@@ -16,7 +16,8 @@ function findTools(top){
  const imported=all.find(x=>norm(x.textContent).includes('导入项目'));
  if(!project||!ai||!imported||![project,ai,imported].every(x=>top.contains(x)))return null;
  if(new Set([project,ai,imported]).size!==3)return null;
- return [project,ai,imported];
+ const knowledge=top.querySelector('#openKnowledge');
+ return knowledge?[project,ai,imported,knowledge]:[project,ai,imported];
 }
 function mount(){
  if(mounted)return true;

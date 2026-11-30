@@ -33,3 +33,28 @@ test('RLS SQL must restrict every operation to current user',()=>{
  assert.match(sql,/auth.uid\(\)/);
  assert.doesNotMatch(account,/SERVICE_ROLE/);
 });
+
+test('workspace snapshots retain libraries and references under the authenticated user identity',async()=>{
+ const mod={exports:{}},calls=[];
+ const fetch=async(url,options)=>{
+  calls.push({url,options});
+  if(url.endsWith('/auth/v1/user')){
+   assert.equal(options.headers.Authorization,'Bearer fixture-access');
+   return new Response(JSON.stringify({id:'fixture-owner',email:'fixture@example.com'}));
+  }
+  const saved=JSON.parse(options.body);
+  assert.equal(saved.user_id,'fixture-owner');
+  assert.equal(options.headers.Authorization,'Bearer fixture-access');
+  assert.deepEqual(JSON.parse(saved.payload.workspace),workspace);
+  return new Response(JSON.stringify([{updated_at:'2026-01-01T00:00:00Z'}]));
+ };
+ const workspace={version:4,projects:[{id:'p',knowledgeIds:['lib'],knowledgeRefs:[{id:'e',libraryId:'lib'}]}],knowledgeLibraries:[{id:'lib',name:'资料',files:[]}]};
+ vm.runInNewContext(account,{module:mod,require,process:{env:{SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_value'}},Buffer,URL,fetch,AbortSignal,Date,console});
+ const req={method:'POST',query:{action:'snapshot'},headers:{host:'example.com',cookie:'tw_account_access=fixture-access'},body:{payload:{schema:'tw.account.snapshot.v1',workspace:JSON.stringify(workspace)}}};
+ let code,body;
+ const res={setHeader(){},status(n){code=n;return this;},json(x){body=x;return x;}};
+ await mod.exports(req,res);
+ assert.equal(code,200);
+ assert.equal(body.saved,true);
+ assert.equal(calls.length,2);
+});
