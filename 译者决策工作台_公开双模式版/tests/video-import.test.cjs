@@ -30,3 +30,9 @@ test('embedded editor height rejects invalid data and bounds layout size',()=>{
  h.send({type:'TH_VIDEO_HEIGHT',height:900});assert.equal(h.entry.frame.style.height,'912px');
  h.send({type:'TH_VIDEO_HEIGHT',height:999999});assert.equal(h.entry.frame.style.height,'12000px');
 });
+
+test('video editor is outside the text grid hidden by the production subtitle layout',()=>{
+ const workspaceMarkup=core.slice(core.indexOf('<main class="main">'),core.indexOf('</main>'));
+ assert.match(workspaceMarkup,/<div id="stageContent"[^>]*><\/div>\s*<\/div>\s*<section id="videoWorkspace" hidden><\/section>/);
+ assert.doesNotMatch(core,/\$\('stageContent'\)\.after\(area\)/);
+});

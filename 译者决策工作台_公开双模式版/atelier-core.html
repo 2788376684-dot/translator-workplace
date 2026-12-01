@@ -98,6 +98,7 @@
         <aside class="segments"><div class="segments-head"><strong>段落</strong><button id="addSegment" class="icon-btn" title="添加段落" aria-label="添加段落">＋</button></div><div id="segmentList" class="segment-list"></div><div class="segment-foot"><span id="segmentCount">1 段</span><button class="text-btn" id="removeSegment">删除当前段</button></div></aside>
         <div id="stageContent" class="stage-content"></div>
       </div>
+      <section id="videoWorkspace" hidden></section>
     </main>
   </div>
 </div>
@@ -252,7 +253,7 @@ function renderVideoWorkspace(p){
  const back=document.createElement('button');back.className='btn';back.textContent='返回文本原文';back.onclick=()=>{const origin=state.projects.find(x=>x.id===p.videoOriginProjectId);if(origin){state.active=origin.id;state.seg=origin.segments[0].id;}else{const text=newProj();state.projects.push(text);state.active=text.id;state.seg=text.segments[0].id;}state.step='source';persist();draw();};$('stageActions').append(back);
  $('importText').onclick=()=>{back.click();chooseFile();};
  $('sourceOCR').onclick=()=>$('quickOCR').click();
- let area=$('videoWorkspace');if(!area){area=document.createElement('section');area.id='videoWorkspace';$('stageContent').after(area);}
+ const area=$('videoWorkspace');
  area.hidden=false;
  for(const entry of videoEditors.values())entry.frame.hidden=true;
  let entry=videoEditors.get(p.id);
