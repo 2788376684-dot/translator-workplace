@@ -161,7 +161,8 @@ function knowledgeTargets(p=proj()){
  return [seg(),...p.segments.filter(s=>s!==seg())].map(s=>({id:s.id,label:'段落 '+(p.segments.indexOf(s)+1),source:s.source,translation:s.final}));
 }
 function boot(){workspaceOwner=localStorage.getItem(WORKSPACE_OWNER);lastSavedWorkspace=localStorage.getItem(KEY);try{let b=JSON.parse($('bootstrap-state').textContent);if(b?.version===4)state=b;else{let a=JSON.parse(localStorage.getItem(KEY)||'null');state=a?.version===4?a:(migrate()||state);}}catch{state=migrate()||state;}migrateVideoProjects();normalizeState();
- knowledge=window.TWKnowledgeWorkbench({state:()=>state,project:proj,targets:knowledgeTargets,stage:()=>state.step,persist,toast,writeWorkspace});
+ if(window.TWKnowledge&&window.TWKnowledgeWorkbench)knowledge=window.TWKnowledgeWorkbench({state:()=>state,project:proj,targets:knowledgeTargets,stage:()=>state.step,persist,toast,writeWorkspace});
+ else $('openKnowledge').hidden=true;
  window.addEventListener('storage',event=>{
   if(event.key===WORKSPACE_OWNER&&event.newValue!==workspaceOwner)window.top.location.reload();
  });
@@ -547,7 +548,7 @@ function updateAPI(){$('apiPill').textContent=apiKey&&$('apiEndpoint').value&&$(
 async function api(messages,temperature=.25,evidenceTargets){
  const p=proj();
  if(p.mode==='local')throw Error('当前为本地模式；请在项目设置中选择 AI 模式');
- if(evidenceTargets!==false&&p.knowledgeIds?.length){
+ if(knowledge&&evidenceTargets!==false&&p.knowledgeIds?.length){
   const entries=evidenceTargets??knowledgeTargets(p).slice(0,1);
   messages=knowledge.augment(messages,p,entries,p.mode==='default'?'agnes-2.5-flash':state.settings.model);
  }if(proj().mode==='default'){if(location.protocol==='file:')throw Error('默认 AI 需要通过已部署的网站访问；本地打开 HTML 请使用离线或个人 AI 模式');const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),50000);try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',...(siteAccessCode?{'x-workspace-access':siteAccessCode}:{})},body:JSON.stringify({model:'agnes-2.5-flash',messages}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'AI 服务暂时不可用（HTTP '+res.status+'）');if(typeof data.content!=='string'||!data.content.trim())throw Error('模型没有返回文本');return data.content.trim();}catch(e){if(e.name==='AbortError')throw Error('Agnes 请求超时');throw e;}finally{clearTimeout(tm);}}if(!apiKey||!state.settings.endpoint||!state.settings.model){openSettings();throw Error('请先在项目设置中填写接口地址、模型和 API Key。')}let url;try{url=new URL(state.settings.endpoint);if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))throw Error();}catch{throw Error('接口地址必须为 HTTPS（localhost 代理例外）');}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{let res=await fetch(url.href,{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model:state.settings.model,messages,temperature}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error((data.error?.message||data.message||'HTTP '+res.status).slice(0,250));const value=data.choices?.[0]?.message?.content;const result=Array.isArray(value)?value.map(v=>v.text||'').join(''):value;if(!String(result||'').trim())throw Error('接口未返回文本');return result.trim();}catch(e){if(e.name==='AbortError')throw Error('请求超时');if(e instanceof TypeError)throw Error('网络或 CORS 失败：服务商可能不允许本地 HTML 直连');throw e;}finally{clearTimeout(tm);}}
@@ -832,7 +833,11 @@ async function startWorkspace(){
  try{
   if(window.top===window&&location.protocol!=='file:')await window.thWorkspaceOpen();
   boot();
- }catch(error){toast('无法打开工作区：'+error.message);}
+  document.documentElement.dataset.workspaceState='ready';
+ }catch(error){
+  document.documentElement.dataset.workspaceState='failed';
+  toast('无法打开工作区：'+error.message);
+ }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startWorkspace,{once:true});else startWorkspace();
 })();

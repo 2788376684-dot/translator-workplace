@@ -3,7 +3,6 @@
 (function(){
 'use strict';
 const rootStyle = `
-.app.video-source #workflow,.app.video-source .workflow-label,
 .app.video-source .segments,.app.video-source .workgrid,
 .app.video-source #stageActions,.app.video-source #stageContent,
 .app.video-source #overallProgress,.app.video-source #stageAI,
@@ -15,7 +14,6 @@ const rootStyle = `
 .app.video-source #videoWorkspace{display:block!important;width:100%;margin:0!important}
 .app.video-source #videoWorkspace[hidden]{display:none!important}
 .app.video-source .main{max-width:100%!important;padding:8px 14px 24px!important}
-.app.video-source .sidebar .workflow-label{display:none!important}
 .app.parameter-view .segments{display:none!important}
 .app.parameter-view .workgrid{display:block!important}
 .app.parameter-view #stageContent{width:100%!important}

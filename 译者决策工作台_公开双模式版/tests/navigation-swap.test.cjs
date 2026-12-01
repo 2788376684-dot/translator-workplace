@@ -23,13 +23,13 @@ function boot({missingAI=false}={}){
  const top=element('header'),sidebar=element('aside'),original=element('section');
  const steps=['source','draft','revision','final'].map(s=>{const e=element('button',s);e.step=s;e.onclick=()=>s;return e});
  original.append(...steps);sidebar.append(original);
- const project=element('button','⚙ 项目设置'),ai=element('button','AI 设置'),imported=element('button','导入项目');
+ const project=element('button','项目设置'),ai=element('button','AI Settings'),imported=element('button','Import Project');
  for(const b of [project,ai,imported]){b.onclick=()=>b.textContent;b.fixed=true}
  if(missingAI)top.append(project,imported);else top.append(project,ai,imported);
  const body=element('body');
  const all=[project,ai,imported];
  top.querySelectorAll=()=>top.children.filter(x=>all.includes(x));
- top.querySelector=()=>null;
+ top.querySelector=selector=>({'#openSettings':project,'#openAISettings':missingAI?null:ai,'#importBackup':imported}[selector]||null);
  sidebar.querySelector=s=>{const found=s.match(/data-step="([^"]+)"/);return found?steps.find(x=>x.step===found[1]&&original.contains(x)):null};
  sidebar.querySelectorAll=()=>[];
  const document={

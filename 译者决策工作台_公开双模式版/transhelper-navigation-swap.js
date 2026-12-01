@@ -10,10 +10,9 @@ const stages=['source','draft','revision','final'];
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 let mounted=false,attempts=0;
 function findTools(top){
- const all=[...top.querySelectorAll('button,[role="button"],a.btn')];
- const project=all.find(x=>norm(x.textContent).includes('项目设置'));
- const ai=D.getElementById('openAISettings')||all.find(x=>/^AI\s*设置$/i.test(norm(x.textContent)));
- const imported=all.find(x=>norm(x.textContent).includes('导入项目'));
+ const project=top.querySelector('#openSettings');
+ const ai=top.querySelector('#openAISettings');
+ const imported=top.querySelector('#importBackup');
  if(!project||!ai||!imported||![project,ai,imported].every(x=>top.contains(x)))return null;
  if(new Set([project,ai,imported]).size!==3)return null;
  const knowledge=top.querySelector('#openKnowledge');
