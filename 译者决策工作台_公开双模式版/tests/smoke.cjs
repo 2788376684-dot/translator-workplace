@@ -7,7 +7,7 @@ const base=join(__dirname,'..');
 const read=name=>readFileSync(join(base,name),'utf8');
 const index=read('index.html'),atelier=read('atelier.html'),core=read('atelier-core.html'),enh=read('atelier-review-enhancements.js'),api=read('api/chat.js');
 test('entry architecture is complete and parses',()=>{assert.match(index,/atelier-core\.html/);assert.match(atelier,/atelier-core\.html/);assert.match(atelier,/atelier-review-enhancements\.js/);assert.doesNotThrow(()=>new Function(index.match(/<script>([\s\S]*?)<\/script>/)[1]));assert.doesNotThrow(()=>new Function(enh));assert.doesNotThrow(()=>new Function(api));});
-test('iframe loader has visible failure and timeout recovery',()=>{assert.match(atelier,/addEventListener\('error'/);assert.match(atelier,/工作台加载时间较长/);assert.match(atelier,/直接进入工作台/);});
+test('iframe loader has visible failure and timeout recovery',()=>{assert.match(atelier,/addEventListener\('error'/);assert.match(atelier,/工作台加载时间较长/);assert.doesNotMatch(atelier,/直接进入工作台/);assert.match(atelier,/id="retryWorkspace" type="button" hidden/);});
 test('review enhancement preserves safe diff rendering and sentence alignment',()=>{for(const expected of ['function diff(','function sentences(','tw-source-alignment-v1','textContent','innerHTML'])assert.ok(enh.includes(expected),`missing ${expected}`);});
 test('backend exposes structured error handling',()=>{for(const expected of ['RATE_LIMIT_LOCAL','Retry-After','CHAT_DISABLED','timingSafeEqual'])assert.ok(api.includes(expected),`missing ${expected}`);});
 test('core contains protected workflow and storage keys',()=>{for(const expected of ['tw-workplace-v4','localStorage','migrate','runQA','saveVersion'])assert.ok(core.includes(expected),`missing ${expected}`);});
@@ -45,7 +45,10 @@ test('continuity is isolated from original editor and can fail open',()=>{
 });
 
 test('core HTML is complete and has not been replaced by truncated tool output',()=>{
- assert.ok(Buffer.byteLength(core,'utf8')>3_000_000,'core HTML unexpectedly shrank: investigate before deployment');
+ assert.ok(Buffer.byteLength(core,'utf8')<500_000,'OCR assets must stay off the startup path');
+ assert.match(core,/id="week8-packed"[^>]*href="\/week8-engine\.gz"/);
+ const original=readFileSync(join(base,'week8-engine.gz'));
+ assert.match(require('node:zlib').gunzipSync(original).toString('utf8'),/TW_GET/);
  assert.match(core.slice(0,256),/^\s*<!doctype html>/i,'core must start with an HTML doctype');
  assert.ok(!core.slice(0,1024).includes('Warning: truncated output'),'tool truncation warning must never enter production HTML');
  assert.ok(core.trimEnd().endsWith('</html>'),'core HTML must have its closing tag');

@@ -21,14 +21,14 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 @media(max-width:650px){#th-account-panel{padding:0}#th-account-dialog{width:100%;height:100%;border-radius:0}}
 @media(max-width:650px){#account-entry{right:10px;top:10px;padding:6px 9px;font-size:11px}}
 #status p{margin:0 0 14px}
-#status a{color:#1266d6}
+#retryWorkspace{font:inherit;padding:7px 12px;border:1px solid #c6d3dc;border-radius:8px;background:#fff;color:#254d66;cursor:pointer}
 </style>
 <link rel="stylesheet" href="/transhelper-shell-experience.css?v=3">
 <link rel="stylesheet" href="/transhelper-prism.css?v=studio-1"></head>
 <body>
 <a id="account-entry" href="/account.html" aria-label="打开账户与云端">账户与云端</a>
 <div id="th-account-panel" hidden><div id="th-account-dialog" role="dialog" aria-modal="true" aria-label="账户与云端"><button type="button" id="th-account-close" aria-label="关闭账户与云端">×</button><iframe id="th-account-frame" title="账户与云端"></iframe></div></div>
-<div id="status" role="status"><div><p id="message">正在打开 Transhelper…</p><p><a href="/atelier-core.html">直接进入工作台</a></p></div></div>
+<div id="status" role="status"><div><p id="message">正在打开 Transhelper…</p><button id="retryWorkspace" type="button" hidden>刷新重试</button></div></div>
 <iframe id="app" title="Transhelper · Workspace" allow="clipboard-read; clipboard-write"></iframe>
 <script src="/tw-account-workspace.js?v=1"></script>
 <script>
@@ -49,11 +49,8 @@ const status=document.getElementById('status');
 const message=document.getElementById('message');
 let finished=false;
 function show(){
- if(finished||!app.contentDocument?.getElementById('stageContent'))return;
+ if(finished||!['initializing','ready'].includes(app.contentDocument?.documentElement?.dataset.workspaceState))return;
  finished=true;
- // Keep the original editor invisible until the final navigation layout is mounted.
- // This prevents the old left-side 4-step layout flashing on screen.
- message.textContent='正在准备翻译工作台…';
  try{
   const d=app.contentDocument;
   if(!d)return;
@@ -253,40 +250,38 @@ function show(){
    d.head.appendChild(enhancement);
   }
  }catch(e){console.warn('Atelier enhancement unavailable:',e);}
- const started=Date.now();
- (function reveal(){
-  let doc;try{doc=app.contentDocument}catch(_){}
-  const ready=doc?.documentElement.dataset.workspaceState==='ready';
-  if(ready&&(doc.body.classList.contains('th-navigation-swapped')||Date.now()-started>1200)){
-   app.style.visibility='visible';
-   status.hidden=true;status.style.display='none';
-   return;
-  }
-  if(doc?.documentElement.dataset.workspaceState==='failed'||Date.now()-started>6500){
-   message.textContent='工作台界面未完成初始化。请刷新重试，或点击下方链接直接进入。';
-   status.style.display='grid';return;
-  }
-  setTimeout(reveal,60);
- })();
+ revealWorkspace();
 }
-app.addEventListener('load',show);
-app.addEventListener('error',()=>{
- message.textContent='页面加载失败，请点击下方链接直接进入工作台。';
- status.style.display='grid';
-});
-const auto=document.createElement('script');auto.src='/tw-cloud-auto-backup.js?v=1';auto.defer=true;auto.onerror=()=>console.warn('Cloud auto-backup helper unavailable; manual backup remains accessible.');document.head.appendChild(auto);
-window.thWorkspaceOpen().then(()=>{const start=new URLSearchParams(location.search).get('start');app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');}).catch(e=>{console.error('Workspace identity guard:',e);message.textContent='项目保护检查失败，请刷新重试';status.style.display='grid';});
-setTimeout(()=>{
- if(!finished){
-  message.textContent='工作台加载时间较长。可以点击下方链接直接进入工作台。';
-  status.style.display='grid';
-  // Avoid permanently obscuring an already rendered frame.
-  try{
-   const d=app.contentDocument;
-   if(d && d.body && (d.getElementById('week8-packed') || d.querySelector('.app'))){show();return;}
-  }catch(e){}
+const retry=document.getElementById('retryWorkspace');
+retry.onclick=()=>location.reload();
+function showFailure(label){
+ message.textContent=label;
+ retry.hidden=false;
+}
+function revealWorkspace(){
+ const state=app.contentDocument?.documentElement?.dataset.workspaceState;
+ if(state==='ready'){
+  clearTimeout(startupTimer);
+  if(!status.hidden){
+   const auto=document.createElement('script');auto.src='/tw-cloud-auto-backup.js?v=1';auto.defer=true;auto.onerror=()=>console.warn('Cloud auto-backup helper unavailable; manual backup remains accessible.');document.head.appendChild(auto);
+  }
+  app.style.visibility='visible';
+  status.hidden=true;
+ }else if(state==='failed'){
+  clearTimeout(startupTimer);
+  showFailure('工作台未能启动，请刷新重试。');
  }
-},6000);
+}
+app.addEventListener('th-workspace-dom',show);
+app.addEventListener('th-workspace-state',revealWorkspace);
+app.addEventListener('load',()=>{show();revealWorkspace();});
+app.addEventListener('error',()=>showFailure('工作台加载失败，请刷新重试。'));
+
+const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可以继续等待或刷新。'),12000);
+window.thWorkspaceSession=window.thWorkspaceOpen();
+window.thWorkspaceSession.catch(()=>{});
+const start=new URLSearchParams(location.search).get('start');
+app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');
 })();
 </script>
 </body>
