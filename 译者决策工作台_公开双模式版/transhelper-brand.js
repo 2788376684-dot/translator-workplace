@@ -6,8 +6,10 @@ window.__transhelperBrandReady=true;
 document.title='Transhelper · Translation Workspace';
 
 function buildBrand(doc){
- const root=doc.createElement('div');
+ const root=doc.createElement('a');
  root.className='th-brand-shell';
+ root.href='/home.html';
+ root.target='_top';
  root.setAttribute('aria-label','Transhelper');
  const symbol=doc.createElement('span');
  symbol.className='th-brand-symbol';

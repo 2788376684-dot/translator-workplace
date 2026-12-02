@@ -60,7 +60,7 @@ test('AI progress script loads independently and does not modify workflow storag
  assert.match(wrapper,/transhelper-ai-progress\.js/);
  assert.match(script,/原页面的提示/);
  assert.match(script,/网络调用异常/);
- assert.match(script,/已响应/);
+ assert.match(script,/已收到/);
  assert.doesNotMatch(script,/localStorage|paramDbPut|persist\(/);
  assert.doesNotMatch(script,/\.json\(\)/,'must not consume response body');
  assert.doesNotMatch(script,/\.clone\(\)/,'must not clone response');

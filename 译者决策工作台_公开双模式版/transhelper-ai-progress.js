@@ -6,7 +6,7 @@ if(window.__thAiProgressInstalled)return;
 window.__thAiProgressInstalled=true;
 const D=document;
 let panel=null,title=null,detail=null,bar=null,close=null;
-let active=null,finishedTimer=0,elapsedTimer=0,launchTimer=0;
+let active=null,finishedTimer=0,launchTimer=0;
 let serial=0;
 const installed=new WeakSet();
 const text=x=>String(x||'').replace(/\s+/g,' ').trim();
@@ -40,7 +40,7 @@ function labelFor(s){
 function setPhase(phase,message){
  ensure();panel.hidden=false;
  panel.dataset.phase=phase;
- title.textContent=(active?.label||'AI 请求')+' · '+({starting:'已点击',running:'进行中',checking:'处理中',success:'请求结束',error:'发生错误'}[phase]||phase);
+ title.textContent=(active?.label||'AI 请求')+' · '+({starting:'准备中',running:'等待回复',checking:'整理结果',success:'回复已收到',error:'请求失败'}[phase]||phase);
  detail.textContent=message;
  close.hidden=phase==='starting'||phase==='running'||phase==='checking';
  bar.setAttribute('role','progressbar');
@@ -54,13 +54,13 @@ function setPhase(phase,message){
  }
 }
 function clearTimers(){
- window.clearTimeout(finishedTimer);window.clearTimeout(launchTimer);window.clearInterval(elapsedTimer);
+ window.clearTimeout(finishedTimer);window.clearTimeout(launchTimer);
 }
 function start(label,waiting=true){
  clearTimers();
  active={id:++serial,label:labelFor(label),targetSentences:D.querySelectorAll?.('[data-sentence-jump]')?.length||0,started:Date.now(),requests:0,replies:0,
   inflight:0,failures:0,networkSeen:false,latestError:''};
- setPhase('starting','已收到操作，正在启动 AI 请求…');
+ setPhase('starting','正在准备请求…');
  if(waiting){
   const id=active.id;
   launchTimer=window.setTimeout(()=>{
@@ -68,19 +68,14 @@ function start(label,waiting=true){
    setPhase('error','尚未发起模型请求。请检查输入内容、AI 模式及原页面的提示。');
   },5000);
  }
- elapsedTimer=window.setInterval(()=>{
-  if(!active||!active.inflight)return;
-  updateRunning();
- },1000);
  return active;
 }
 function counts(){
- const elapsed=Math.max(0,Math.floor((Date.now()-active.started)/1000));
- return (active.label.includes('审校')&&active.targetSentences?'审校对象 '+active.targetSentences+' 句 · ':'')+'已响应 '+active.replies+' 次模型请求 · 正在等待 '+active.inflight+' 次 · 运行 '+elapsed+' 秒';
+ return '已收到 '+active.replies+' 次回复，等待 '+active.inflight+' 次。';
 }
 function updateRunning(){
  if(!active)return;
- setPhase('running',counts()+'。收到回复后仍需解析、审校和更新页面。');
+ setPhase('running',counts());
 }
 function scheduleEnd(task){
  window.clearTimeout(finishedTimer);
@@ -89,7 +84,7 @@ function scheduleEnd(task){
   if(task.failures){
    setPhase('error','有 '+task.failures+' 次请求失败'+(task.latestError?'（'+task.latestError+'）':'')+'。请查看原页面提示，已有译文不会由状态栏修改。');
   }else{
-   setPhase('success','AI 服务已返回 '+task.replies+' 次响应。请查看页面中的译文、审校建议或对话结果；本提示不代表内容已通过审校。');
+   setPhase('success','已收到 '+task.replies+' 次模型回复。请检查结果。');
   }
  },2200);
 }
@@ -127,7 +122,7 @@ function watch(win){
    if(result?.ok)task.replies++;
    else{task.failures++;task.latestError='HTTP '+(result?.status??'未知');}
    if(task.inflight)updateRunning();
-   else if(result?.ok){setPhase('checking','模型已响应，正在等待页面处理结果…');scheduleEnd(task);}
+   else if(result?.ok){setPhase('checking','已收到回复，正在整理结果…');scheduleEnd(task);}
    else scheduleEnd(task);
    return result;
   },err=>{

@@ -1,19 +1,39 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transhelper</title>
-<meta name="robots" content="noindex"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#596678;background:#f8f9fb}</style>
-</head><body><p>正在打开 Transhelper…</p><script>
-(function () {
-  var route='/atelier.html';
-  try {
-    var raw=localStorage.getItem('tw-atelier-decision-handoff');
-    if(raw){
-      var data=JSON.parse(raw);
-      var age=Date.now()-Date.parse(data.at||'');
-      if(data.source && data.draft && Number.isFinite(age) && age>=0 && age<20*60*1000)route='/index.html';
-    }
-  }catch(e){}
-  location.replace(route);
+<link rel="stylesheet" href="/transhelper-prism.css?v=studio-1">
+<link rel="stylesheet" href="/transhelper-home.css">
+</head>
+<body class="studio-home">
+<header class="studio-header">
+ <a class="studio-brand" href="/home.html"><span aria-hidden="true">T.</span>Transhelper</a>
+ <a class="studio-login" href="/account.html">账户与云端</a>
+</header>
+<main class="studio-main">
+ <section class="studio-hero" aria-labelledby="studio-title">
+  <div class="studio-light" aria-hidden="true"></div>
+  <div class="studio-intro">
+   <h1 id="studio-title">译者的工作台</h1>
+   <p>从原文到交付，整理文本、图片和字幕。用知识库核对出处，用 AI 辅助审校，译者保留最终决定。</p>
+   <a class="studio-primary" href="/atelier.html">打开工作台</a>
+  </div>
+ </section>
+ <nav class="studio-entries" aria-label="选择翻译方式">
+  <a href="/atelier.html"><strong>文本翻译</strong><span>导入 TXT 或 Word，逐段翻译、审校和确认。</span></a>
+  <a href="/atelier.html?start=ocr"><strong>图片 OCR</strong><span>识别参数表原图，再逐格校对和翻译。</span></a>
+  <a href="/atelier.html?start=video"><strong>视频字幕</strong><span>导入音视频或字幕，编辑时间轴与译文。</span></a>
+ </nav>
+</main>
+<script>
+(() => {
+ try {
+  const handoff=JSON.parse(localStorage.getItem('tw-atelier-decision-handoff')||'null');
+  const age=Date.now()-Date.parse(handoff?.at||'');
+  if(handoff?.source&&handoff.draft&&age>=0&&age<20*60*1000)location.replace('/index.html');
+ } catch {}
 })();
-</script><noscript><a href="/atelier.html">进入译者工作台</a></noscript></body></html>
+</script>
+</body>
+</html>

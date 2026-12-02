@@ -1,0 +1,28 @@
+.studio-home {margin:0;background:#f1f4f5;color:#1d2a31}
+.studio-home a {text-decoration:none;color:inherit}
+.studio-header,.studio-main {width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.studio-header {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.studio-brand {display:inline-flex;align-items:center;gap:10px;font-weight:720;letter-spacing:-.025em}
+.studio-brand span {display:grid;place-items:center;width:36px;height:36px;background:#243745;color:#fff;border-radius:11px;letter-spacing:0}
+.studio-login {font-size:14px}
+.studio-hero {isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:center;min-height:390px;border-radius:26px;background:#182f39;color:#fff}
+.studio-light {position:absolute;z-index:-1;inset:0 -6%;pointer-events:none;
+ background:radial-gradient(ellipse at 95% 76%,#c4a479 0,transparent 40%),radial-gradient(ellipse at 81% 25%,#609f9d 0,transparent 49%),radial-gradient(ellipse at 96% 35%,#405d91 0,transparent 56%);
+}
+.studio-intro {padding:clamp(25px,6vw,76px);max-width:510px}
+.studio-intro h1 {font-size:clamp(36px,6vw,68px);letter-spacing:-.055em;line-height:1.1;margin:0;text-wrap:balance}
+.studio-intro p {max-width:27em;font-size:clamp(15px,2vw,18px);line-height:1.7;color:#edf4f7;margin:18px 0 26px}
+.studio-intro .studio-primary {display:inline-flex;background:#f8fbfc;color:#243745;padding:12px 21px;border-radius:999px;font-weight:650}
+.studio-entries {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:11px 32px}
+.studio-entries a {display:grid;gap:7px;padding:20px;border-bottom:1px solid #c9d5db}
+.studio-entries strong {font-size:16px}
+.studio-entries span {font-size:13px;line-height:1.6;color:#52636d}
+.studio-home a:focus-visible {outline:2px solid #47849e;outline-offset:4px}
+@media (max-width:620px){.studio-entries{grid-template-columns:1fr}.studio-hero{min-height:330px}}
+@media (hover:hover) and (pointer:fine){.studio-entries a:hover{background:#e3ecef}}
+@media (prefers-reduced-motion:no-preference){
+ .studio-light {animation:studio-light-settle 1.25s cubic-bezier(.2,1,.36,1) both}
+ .studio-primary {transition:transform 140ms ease-out}
+ .studio-primary:active {transform:scale(.975)}
+ @keyframes studio-light-settle {from{opacity:.63;transform:translateX(3%) scale(1.02)}to{opacity:1;transform:none}}
+}

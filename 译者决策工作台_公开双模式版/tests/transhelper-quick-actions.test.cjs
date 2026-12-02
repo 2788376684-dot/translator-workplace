@@ -10,22 +10,17 @@ test('quick dock is parseable, accessible, collapsible and independent from proj
  assert.doesNotMatch(script,/localStorage|sessionStorage|persist\(|paramDbPut\(|deleteProject\(/);
  assert.match(script,/window\.__thQuickActionsInstalled/);
 });
-test('quick AI action delegates to existing stage assistant and falls back to configuration',()=>{
- assert.match(script,/getElementById\('openStageAI'\)/);
- assert.match(script,/native\.click\(\)/);
- assert.match(script,/getElementById\('openAISettings'\)/);
- assert.match(core,/id=['"]openStageAI|b\.id='openStageAI'/);
+test('AI assistance, backup and quality checks stay visible in their native workflows',()=>{
+ assert.doesNotMatch(script,/getElementById\('(openStageAI|backupProject|runQA)'\)/);
+ assert.match(core,/b\.id='openStageAI'/);
  assert.match(core,/stageAIInput/);
-});
-test('backup, scroll and final QA use native operations',()=>{
- assert.match(script,/getElementById\('backupProject'\)/);
- assert.match(script,/getElementById\('runQA'\)/);
+ assert.match(core,/id="backupProject"/);
+ assert.match(core,/id="runQA"/);
  assert.match(script,/scrollTo\(/);
- assert.match(script,/qa\.hidden=!onFinal/);
 });
 test('quick dock and progress do not collide or obscure OCR controls',()=>{
  assert.match(css,/th-quick-dock-ready #th-ai-progress/);
- assert.match(css,/th-quick-dock-ready #openStageAI/);
+ assert.doesNotMatch(css,/th-quick-dock-ready #openStageAI/);
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/th-quick-action:focus-visible/);
  assert.match(shell,/transhelper-quick-actions\.css/);

@@ -169,3 +169,20 @@ html body #th-account-dialog {background:#edf1f3!important}
 }
 html body .app.text-workspace .workgrid:has(#sourceEditor) {align-content:start;grid-auto-rows:auto}
 html body .app #openSubtitleProject {display:none!important}
+
+/* High-frequency editing affordances and review hierarchy. */
+.th-brand-shell {text-decoration:none}
+html body .app .workspace-empty {padding:28px 20px}
+html body .app .review-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+html body .app .review-comparison > div {padding:12px 14px;background:#f3f5f6;border-radius:10px;min-width:0}
+html body .app .review-comparison > .review-suggestion {background:#edf5f4;border-inline-start:3px solid #67948c}
+html body .app .review-comparison .readbox {background:transparent!important;margin:0}
+html body .app .review-suggestion .input-label {color:#2d655a}
+html body .app #openStageAI {color:#254d66!important;border-color:#b9cdd7!important}
+@media(max-width:750px){html body .app .review-comparison{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+ html body .app :is(.stage-actions .btn,#specialWorkflow .btn) {transition:transform 110ms var(--tx-spring)!important}
+ html body .app :is(.stage-actions .btn,#specialWorkflow .btn):active:not(:disabled) {transform:scale(.975)!important}
+ html body .app .review-suggestion {animation:studio-suggestion-in 150ms var(--tx-spring) both}
+ @keyframes studio-suggestion-in {from {opacity:.72}to {opacity:1}}
+}

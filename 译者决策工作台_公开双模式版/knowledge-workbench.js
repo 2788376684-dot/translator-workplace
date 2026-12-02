@@ -55,7 +55,7 @@ function download(name,value){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,writeWorkspace}){
+root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,writeWorkspace,openAssociation}){
  const view=document.getElementById('knowledgeEvidence');
  const dialog=document.getElementById('knowledgeManager');
  const body=document.getElementById('knowledgeManagerBody');
@@ -313,7 +313,12 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
  const signature=entries=>JSON.stringify(entries.map(({id,source,translation})=>[id,source,translation]));
  function renderPanel(){
   const p=project(),allRefs=refs(p);
-  const visible=libraries().some(l=>p.knowledgeIds?.includes(l.id))||allRefs.length;
+  const available=libraries();
+  const linked=available.filter(l=>p.knowledgeIds?.includes(l.id));
+  const visible=available.length||allRefs.length;
+  const summary=view.querySelector('summary');
+  const label=linked.length?'知识库证据 · '+linked.length+' 个知识库':'知识库证据';
+  if(summary.textContent!==label)summary.textContent=label;
   view.hidden=!visible;
   if(!visible){view.open=false;return;}
   if(scope!==p.id){scope=p.id;targetId=null;manualQuery=null;queryDraft='';view.open=false;}
@@ -325,6 +330,10 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
   targetSignature=signature(entries);
   const content=document.getElementById('knowledgeEvidenceBody');
   content.replaceChildren();
+  if(!linked.length&&!allRefs.length){
+   content.append(button('关联知识库',openAssociation));
+   return;
+  }
   const bar=node('div',undefined,'knowledge-row');
   if(entries.length>1){
    const choice=select('引用位置',entries.map(t=>[t.id,t.label]));
@@ -336,7 +345,7 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
   query.type='search';query.placeholder='搜索术语、事实或出处';
   query.value=queryDraft;
   query.oninput=()=>{queryDraft=query.value;};
-  const submit=()=>{manualQuery=queryDraft.trim();renderPanel();};
+  const submit=()=>{manualQuery=queryDraft.trim();renderPanel();content.querySelector('input[type=search]')?.focus({preventScroll:true});};
   query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}};
   bar.append(query,button('检索',submit),button('按原文检索',()=>{manualQuery=null;queryDraft='';renderPanel();}));
   content.append(bar);

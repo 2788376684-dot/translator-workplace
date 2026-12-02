@@ -24,7 +24,7 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 #status a{color:#1266d6}
 </style>
 <link rel="stylesheet" href="/transhelper-shell-experience.css?v=3">
-<link rel="stylesheet" href="/transhelper-prism.css?v=neutral-1"></head>
+<link rel="stylesheet" href="/transhelper-prism.css?v=studio-1"></head>
 <body>
 <a id="account-entry" href="/account.html" aria-label="打开账户与云端">账户与云端</a>
 <div id="th-account-panel" hidden><div id="th-account-dialog" role="dialog" aria-modal="true" aria-label="账户与云端"><button type="button" id="th-account-close" aria-label="关闭账户与云端">×</button><iframe id="th-account-frame" title="账户与云端"></iframe></div></div>
@@ -72,30 +72,6 @@ function show(){
     if(source)source.click();
    }
   };
-  // Prefer the embedded player's native media picker for same-origin playback.
-  // A direct File selection in that frame avoids cross-frame File transfer issues.
-  if(!d.getElementById('th-native-video-import-bridge')){
-   const bridge=d.createElement('script');
-   bridge.id='th-native-video-import-bridge';
-   bridge.textContent=`(function(){
-     document.addEventListener('click',function(event){
-       const button=event.target.closest&&event.target.closest('#importVideo');
-       if(!button)return;
-       // In text projects the hidden native command is the authoritative
-       // subtitle-project creator. Keep all its native state/persistence logic.
-       const nativeCreate=document.getElementById('openSubtitleProject');
-       if(!nativeCreate)return; // Existing subtitle project: native media picker.
-       event.preventDefault();
-       event.stopImmediatePropagation();
-       nativeCreate.click();
-       requestAnimationFrame(function(){
-         const frame=document.querySelector('#videoWorkspace iframe');
-         if(frame)frame.scrollIntoView({block:'start',behavior:'smooth'});
-       });
-     },true);
-   })();`;
-   d.head.appendChild(bridge);
-  }
   // Install the persistence guard BEFORE the source step creates the OCR iframe.
   // Invalid old IndexedDB snapshots remain stored and are never forwarded to TW_RESTORE.
   if(!d.getElementById('tw-week8-restore-safety-loader')){
@@ -138,7 +114,7 @@ function show(){
   }
   if(!d.getElementById('transhelper-brand-loader')){
    const brand=d.createElement('script');
-   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=4';
+   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=5';
    brand.onerror=()=>console.warn('Transhelper branding unavailable.');
    d.head.appendChild(brand);
   }
@@ -152,7 +128,7 @@ function show(){
   if(!d.getElementById('transhelper-ai-progress-loader')){
    const progress=d.createElement('script');
    progress.id='transhelper-ai-progress-loader';
-   progress.src='/transhelper-ai-progress.js?v=1';
+   progress.src='/transhelper-ai-progress.js?v=studio-1';
    progress.onerror=()=>console.warn('AI progress display unavailable; original AI actions remain operational.');
    d.head.appendChild(progress);
   }
@@ -172,14 +148,14 @@ function show(){
   if(!d.getElementById('transhelper-quick-actions-style')){
    const sheet=d.createElement('link');
    sheet.id='transhelper-quick-actions-style';
-   sheet.rel='stylesheet';sheet.href='/transhelper-quick-actions.css?v=3';
+   sheet.rel='stylesheet';sheet.href='/transhelper-quick-actions.css?v=4';
    sheet.onerror=()=>console.warn('Quick actions theme unavailable.');
    d.head.appendChild(sheet);
   }
   if(!d.getElementById('transhelper-quick-actions-loader')){
    const quick=d.createElement('script');
    quick.id='transhelper-quick-actions-loader';
-   quick.src='/transhelper-quick-actions.js?v=2';
+   quick.src='/transhelper-quick-actions.js?v=3';
    quick.onerror=()=>console.warn('Quick actions unavailable; original AI and backup controls remain accessible.');
    d.head.appendChild(quick);
   }
@@ -299,7 +275,7 @@ app.addEventListener('error',()=>{
  status.style.display='grid';
 });
 const auto=document.createElement('script');auto.src='/tw-cloud-auto-backup.js?v=1';auto.defer=true;auto.onerror=()=>console.warn('Cloud auto-backup helper unavailable; manual backup remains accessible.');document.head.appendChild(auto);
-window.thWorkspaceOpen().then(()=>{app.src='/atelier-core.html';}).catch(e=>{console.error('Workspace identity guard:',e);message.textContent='项目保护检查失败，请刷新重试';status.style.display='grid';});
+window.thWorkspaceOpen().then(()=>{const start=new URLSearchParams(location.search).get('start');app.src='/atelier-core.html'+(['ocr','video'].includes(start)?'?start='+start:'');}).catch(e=>{console.error('Workspace identity guard:',e);message.textContent='项目保护检查失败，请刷新重试';status.style.display='grid';});
 setTimeout(()=>{
  if(!finished){
   message.textContent='工作台加载时间较长。可以点击下方链接直接进入工作台。';
@@ -311,48 +287,6 @@ setTimeout(()=>{
   }catch(e){}
  }
 },6000);
-})();
-</script>
-<script>
-/* Isolated subtitle route: only intercept subtitle launch, leave translation workflow intact. */
-(function(){
- const URL='/subtitle-editor.html';
- function install(doc){
-  if(!doc||doc.__thSubtitleRouteInstalled||doc.getElementById('stageContent'))return;
-  doc.__thSubtitleRouteInstalled=true;
-  doc.addEventListener('click',function(e){
-   const btn=e.target.closest&&e.target.closest('#openSubtitleProject,#importVideo,[data-open-subtitle-editor]');
-   if(!btn)return;
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   window.location.assign(URL);
-  },true);
- }
- function reconcileEntry(doc){
-  // Reuse the original media-import control: it inherits the exact styling of
-  // the TXT/Word and OCR buttons. Do not introduce an extra styled button.
-  const video=doc.getElementById('importVideo');
-  const native=doc.getElementById('openSubtitleProject');
-  const redundant=doc.getElementById('th-standalone-subtitle-link');
-  if(redundant)redundant.remove();
-  if(video){
-   video.style.removeProperty('display');
-   video.style.removeProperty('visibility');
-   video.removeAttribute('aria-hidden');
-   video.removeAttribute('tabindex');
-   if(video.textContent.trim()!=='导入视频')video.textContent='导入视频';
-   if(video.title!=='进入字幕编辑器，导入视频或音频')video.title='进入字幕编辑器，导入视频或音频';
-  }
-  if(native&&native!==video){
-   native.style.setProperty('display','none','important');
-   native.setAttribute('aria-hidden','true');
-   native.tabIndex=-1;
-  }
- }
- function walk(doc,depth){
-  if(!doc||depth>4)return;install(doc);reconcileEntry(doc);
-  for(const frame of doc.querySelectorAll('iframe')){try{if(frame.contentDocument)walk(frame.contentDocument,depth+1)}catch(_){}}
- }
- setInterval(()=>{try{walk(document,0)}catch(_){}},600);
 })();
 </script>
 </body>

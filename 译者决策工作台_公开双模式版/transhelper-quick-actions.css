@@ -15,7 +15,6 @@
  transition:transform .24s cubic-bezier(.2,1,.3,1),box-shadow .2s ease,background .2s ease;
 }
 .th-quick-toggle svg{width:23px;height:23px;transition:transform .24s ease}
-.th-quick-open .th-quick-toggle svg{transform:rotate(45deg)}
 .th-quick-toggle:hover{background:#f0f6ff;color:#0066cc;box-shadow:0 8px 22px #4379bb27}
 .th-quick-toggle:active{transform:scale(.96)}
 .th-quick-open .th-quick-toggle{background:#eaf3ff;border-color:#b6d3f7;color:#0066cc}
@@ -44,7 +43,6 @@
 .th-quick-toggle:focus-visible,.th-quick-action:focus-visible{
  outline:3px solid #0071e36b!important;outline-offset:3px!important;
 }
-.th-quick-dock-ready #openStageAI{display:none!important}
 .th-quick-dock-ready #th-ai-progress{bottom:92px!important;right:24px!important}
 @keyframes th-quick-enter{
  from{opacity:0;transform:translateY(8px) scale(.975)}
