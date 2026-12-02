@@ -45,7 +45,7 @@ jobs:
           BASE=https://translator-workplace.vercel.app
           for attempt in {1..10}; do
             matches=true
-            for name in index.html atelier.html atelier-core.html transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
+            for name in index.html atelier.html atelier-core.html workspace-modes.css transhelper-header-layout.js transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
               if ! curl --fail --silent --show-error --max-time 8 "$BASE/$name?rev=$GITHUB_SHA" -o "/tmp/production-$name" ||
                  ! cmp --silent "$name" "/tmp/production-$name"; then
                 echo "$name does not yet match $GITHUB_SHA"

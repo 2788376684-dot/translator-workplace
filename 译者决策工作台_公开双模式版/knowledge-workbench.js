@@ -373,7 +373,7 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
     for(const ref of archived)history.append(card(ref,ref));
     content.append(history);
    }
-   if(stage()==='final'){
+   if(stage()==='final'||p.videoMode){
     const chosen=new Set(allRefs);
     const opts=details('证据与出处导出');
     allRefs.forEach(r=>opts.append(checkbox(r.source+' · '+r.locator,true,on=>on?chosen.add(r):chosen.delete(r))));

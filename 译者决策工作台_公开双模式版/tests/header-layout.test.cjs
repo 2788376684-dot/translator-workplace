@@ -8,10 +8,10 @@ test('header layout is syntactically valid and installed as optional layer',()=>
  assert.match(read('atelier.html'),/transhelper-header-layout\.js/);
  assert.match(read('atelier.html'),/th-header-integrated/);
 });
-test('account link and cloud status have independent header slots',()=>{
+test('account link and cloud status have a sidebar slot',()=>{
  const js=read('transhelper-header-layout.js');
- assert.match(js,/th-top-flow/);
- assert.match(js,/data-step="final"/);
+ assert.match(js,/workspaceCloud/);
+ assert.match(read("atelier-core.html"),/id="workspaceCloud"/);
  assert.match(js,/link\.href='\/account\.html'/);
  assert.match(js,/link\.target='_top'/);
  assert.match(js,/tw-cloud-status/);

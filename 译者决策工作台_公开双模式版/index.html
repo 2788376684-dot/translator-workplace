@@ -24,7 +24,7 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 #status a{color:#1266d6}
 </style>
 <link rel="preload" href="/transhelper-theme.css?v=6" as="style">
-<link rel="preload" href="/transhelper-header-layout.js?v=3" as="script">
+<link rel="preload" href="/transhelper-header-layout.js?v=4" as="script">
 <link rel="preload" href="/transhelper-workflow-ui.js?v=3" as="script">
 <link rel="preload" href="/transhelper-brand.js?v=3" as="script">
 <link rel="preload" href="/transhelper-sidebar-context.js?v=2" as="script">
@@ -106,7 +106,7 @@ function show(){
   if(!d.getElementById('th-focused-subtitles-loader')){
    const simplified=d.createElement('script');
    simplified.id='th-focused-subtitles-loader';
-   simplified.src='/transhelper-subtitle-simplify.js?v=2';
+   simplified.src='/transhelper-subtitle-simplify.js?v=3';
    simplified.onerror=()=>console.warn('Focused subtitle layout unavailable; original editor remains accessible.');
    d.head.appendChild(simplified);
   }
@@ -259,7 +259,7 @@ function show(){
   if(!d.getElementById('th-header-layout-loader')){
    const layout=d.createElement('script');
    layout.id='th-header-layout-loader';
-   layout.src='/transhelper-header-layout.js?v=3';
+   layout.src='/transhelper-header-layout.js?v=4';
    layout.onerror=()=>console.warn('Optional header layout unavailable; original controls remain available.');
    d.head.appendChild(layout);
   }
