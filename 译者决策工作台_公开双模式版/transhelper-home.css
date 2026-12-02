@@ -1,28 +1,69 @@
-.studio-home {margin:0;background:#f1f4f5;color:#1d2a31}
-.studio-home a {text-decoration:none;color:inherit}
-.studio-header,.studio-main {width:min(1120px,calc(100% - 40px));margin-inline:auto}
-.studio-header {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
-.studio-brand {display:inline-flex;align-items:center;gap:10px;font-weight:720;letter-spacing:-.025em}
-.studio-brand span {display:grid;place-items:center;width:36px;height:36px;background:#243745;color:#fff;border-radius:11px;letter-spacing:0}
-.studio-login {font-size:14px}
-.studio-hero {isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:center;min-height:390px;border-radius:26px;background:#182f39;color:#fff}
-.studio-light {position:absolute;z-index:-1;inset:0 -6%;pointer-events:none;
- background:radial-gradient(ellipse at 95% 76%,#c4a479 0,transparent 40%),radial-gradient(ellipse at 81% 25%,#609f9d 0,transparent 49%),radial-gradient(ellipse at 96% 35%,#405d91 0,transparent 56%);
+:root {
+ color-scheme:dark;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --studio-ink:#f1f5f6;
+ --studio-dim:#a4b4bf;
+ --studio-line:#435061;
 }
-.studio-intro {padding:clamp(25px,6vw,76px);max-width:510px}
-.studio-intro h1 {font-size:clamp(36px,6vw,68px);letter-spacing:-.055em;line-height:1.1;margin:0;text-wrap:balance}
-.studio-intro p {max-width:27em;font-size:clamp(15px,2vw,18px);line-height:1.7;color:#edf4f7;margin:18px 0 26px}
-.studio-intro .studio-primary {display:inline-flex;background:#f8fbfc;color:#243745;padding:12px 21px;border-radius:999px;font-weight:650}
-.studio-entries {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:11px 32px}
-.studio-entries a {display:grid;gap:7px;padding:20px;border-bottom:1px solid #c9d5db}
-.studio-entries strong {font-size:16px}
-.studio-entries span {font-size:13px;line-height:1.6;color:#52636d}
-.studio-home a:focus-visible {outline:2px solid #47849e;outline-offset:4px}
-@media (max-width:620px){.studio-entries{grid-template-columns:1fr}.studio-hero{min-height:330px}}
-@media (hover:hover) and (pointer:fine){.studio-entries a:hover{background:#e3ecef}}
-@media (prefers-reduced-motion:no-preference){
- .studio-light {animation:studio-light-settle 1.25s cubic-bezier(.2,1,.36,1) both}
- .studio-primary {transition:transform 140ms ease-out}
+* {box-sizing:border-box}
+body.studio-home {margin:0;background:#0c1117;color:var(--studio-ink)}
+.studio-home a {text-decoration:none;color:inherit}
+.studio-header,.studio-main,.studio-footer {width:min(1200px,calc(100% - 64px));margin-inline:auto}
+.studio-header {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:24px}
+.studio-brand {display:inline-flex;align-items:center;gap:10px;font-weight:720;letter-spacing:-.025em}
+.studio-brand span {display:grid;place-items:center;width:34px;height:34px;background:#e1f2f2;color:#14222b;border-radius:10px;letter-spacing:0}
+.studio-login {font-size:14px;padding-block:9px;color:var(--studio-dim)!important}
+.studio-hero {
+ isolation:isolate;position:relative;overflow:hidden;display:grid;align-items:center;
+ min-height:clamp(450px,60svh,650px);border:1px solid #2e3a46;border-radius:25px;
+ background:radial-gradient(ellipse at 78% 24%,#224049 0,transparent 50%),
+  radial-gradient(ellipse at 91% 93%,#413528 0,transparent 33%),#101923;
+}
+.studio-intro {position:relative;z-index:1;padding:clamp(26px,5.6vw,78px)}
+.studio-intro h1 {font-size:clamp(42px,6.4vw,82px);letter-spacing:-.055em;line-height:1.14;margin:0}
+.studio-intro p {font-size:clamp(15px,2vw,19px);color:#b7c8d0;margin:13px 0 28px}
+.studio-intro .studio-primary {display:inline-flex;background:#e0f7f1;color:#172b31;padding:12px 21px;border-radius:999px;font-size:15px;font-weight:680}
+.studio-art {position:absolute;inset:0 0 0 44%;pointer-events:none}
+.studio-sheet {
+ position:absolute;display:grid;place-items:center;aspect-ratio:1.22;width:65%;
+ border:1px solid #b7d4df;border-radius:22px;
+ box-shadow:0 26px 55px #02080c9c,inset 0 1px #ffffff80;
+ font-size:clamp(60px,9vw,122px);font-weight:680;line-height:1;
+}
+.studio-sheet-source {
+ left:4%;top:22%;transform:rotate(-15deg);place-items:start;padding:9%;
+ color:#dae6db;background:linear-gradient(135deg,#567e84,#263f4e 54%,#1d3943);
+}
+.studio-sheet-target {
+ right:10%;top:35%;transform:rotate(12deg);
+ color:#19323d;background:linear-gradient(147deg,#ecfefe,#a8cfd6 60%,#8ea9a8);
+ letter-spacing:-.095em;
+}
+.studio-entries {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:19px;border-bottom:1px solid #2e3945}
+.studio-entries a {display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:17px 14px;min-width:0}
+.studio-entries a + a {border-inline-start:1px solid #2e3945}
+.studio-entries strong {font-size:15px;font-weight:630}
+.studio-entries span,.studio-footer {font-size:13px;color:var(--studio-dim)}
+.studio-footer {padding-block:22px 30px}
+.studio-footer strong {color:var(--studio-ink);font-weight:630}
+.studio-home a:focus-visible {outline:2px solid #a4e9db;outline-offset:4px}
+@media(max-width:770px) {
+ .studio-header,.studio-main,.studio-footer {width:calc(100% - 32px)}
+ .studio-hero {align-items:start;min-height:440px}
+ .studio-art {inset:48% 8% 0 8%}
+ .studio-sheet {width:54%;font-size:clamp(43px,10vw,84px);border-radius:15px}
+ .studio-sheet-source {left:12%;top:5%}
+ .studio-sheet-target {right:9%;top:15%}
+ .studio-entries a {display:grid;justify-content:initial;padding:13px 8px}
+ .studio-entries span {font-size:11px}
+}
+@media(hover:hover) and (pointer:fine) {
+ .studio-entries a:hover {background:#18232c}
+ .studio-primary:hover {background:#fff}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .studio-art {animation:studio-settle 650ms cubic-bezier(.2,1,.36,1) both}
+ .studio-primary {transition:transform 120ms ease-out}
  .studio-primary:active {transform:scale(.975)}
- @keyframes studio-light-settle {from{opacity:.63;transform:translateX(3%) scale(1.02)}to{opacity:1;transform:none}}
+ @keyframes studio-settle {from{opacity:.66;transform:translate(14px,8px)}to{opacity:1;transform:none}}
 }

@@ -72,3 +72,11 @@ test('brand never scans or rewrites user translations',()=>{
  assert.match(brand,/replaceChildren\(buildBrand\(document\)\)/);
  assert.doesNotMatch(brand,/Translator Workplace/);
 });
+
+test('the site root serves the public home without redirecting into a workspace',()=>{
+ const config=JSON.parse(read('vercel.json'));
+ assert.equal(config.rewrites.find(route=>route.source==='/').destination,'/home.html');
+ assert.match(home,/制作者 <strong>scott<\/strong>/);
+ assert.match(home,/id="openWorkspace" href="\/atelier\.html"/);
+ assert.doesNotMatch(home,/location\.replace\(/);
+});

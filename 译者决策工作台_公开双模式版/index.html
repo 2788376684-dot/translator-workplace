@@ -26,7 +26,7 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 <link rel="preload" href="/transhelper-theme.css?v=6" as="style">
 <link rel="preload" href="/transhelper-header-layout.js?v=4" as="script">
 <link rel="preload" href="/transhelper-workflow-ui.js?v=3" as="script">
-<link rel="preload" href="/transhelper-brand.js?v=5" as="script">
+<link rel="preload" href="/transhelper-brand.js?v=6" as="script">
 <link rel="preload" href="/transhelper-sidebar-context.js?v=2" as="script">
 <link rel="stylesheet" href="/transhelper-shell-experience.css?v=3">
 <link rel="stylesheet" href="/transhelper-prism.css?v=studio-1"></head>
@@ -123,7 +123,7 @@ function show(){
   }
   if(!d.getElementById('transhelper-brand-loader')){
    const brand=d.createElement('script');
-   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=5';
+   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=6';
    brand.onerror=()=>console.warn('Transhelper branding unavailable.');
    d.head.appendChild(brand);
   }

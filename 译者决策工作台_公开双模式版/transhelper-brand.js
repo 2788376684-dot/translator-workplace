@@ -8,7 +8,7 @@ document.title='Transhelper · Translation Workspace';
 function buildBrand(doc){
  const root=doc.createElement('a');
  root.className='th-brand-shell';
- root.href='/home.html';
+ root.href='/';
  root.target='_top';
  root.setAttribute('aria-label','Transhelper');
  const symbol=doc.createElement('span');

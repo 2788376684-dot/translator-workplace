@@ -2,36 +2,41 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Transhelper：文本、图片、字幕翻译工作台。制作者 scott。">
+<meta name="theme-color" content="#0c1117">
 <title>Transhelper</title>
-<link rel="stylesheet" href="/transhelper-prism.css?v=studio-1">
-<link rel="stylesheet" href="/transhelper-home.css">
+<link rel="stylesheet" href="/transhelper-home.css?v=2">
 </head>
 <body class="studio-home">
 <header class="studio-header">
- <a class="studio-brand" href="/home.html"><span aria-hidden="true">T.</span>Transhelper</a>
- <a class="studio-login" href="/account.html">账户与云端</a>
+ <a class="studio-brand" href="/"><span aria-hidden="true">T.</span>Transhelper</a>
+ <a class="studio-login" href="/account.html">账户</a>
 </header>
 <main class="studio-main">
  <section class="studio-hero" aria-labelledby="studio-title">
-  <div class="studio-light" aria-hidden="true"></div>
+  <div class="studio-art" aria-hidden="true">
+   <div class="studio-sheet studio-sheet-source"><span>译</span></div>
+   <div class="studio-sheet studio-sheet-target"><span>Aa</span></div>
+  </div>
   <div class="studio-intro">
-   <h1 id="studio-title">译者的工作台</h1>
-   <p>从原文到交付，整理文本、图片和字幕。用知识库核对出处，用 AI 辅助审校，译者保留最终决定。</p>
-   <a class="studio-primary" href="/atelier.html">打开工作台</a>
+   <h1 id="studio-title">翻译工作台</h1>
+   <p>文本、图片、字幕。</p>
+   <a class="studio-primary" id="openWorkspace" href="/atelier.html">打开工作台</a>
   </div>
  </section>
  <nav class="studio-entries" aria-label="选择翻译方式">
-  <a href="/atelier.html?start=text"><strong>文本翻译</strong><span>导入 TXT 或 Word，逐段翻译、审校和确认。</span></a>
-  <a href="/atelier.html?start=ocr"><strong>图片 OCR</strong><span>识别参数表原图，再逐格校对和翻译。</span></a>
-  <a href="/atelier.html?start=video"><strong>视频字幕</strong><span>导入音视频或字幕，编辑时间轴与译文。</span></a>
+  <a href="/atelier.html?start=text"><strong>文本翻译</strong><span lang="en">TXT / Word</span></a>
+  <a href="/atelier.html?start=ocr"><strong>图片识别</strong><span lang="en">OCR</span></a>
+  <a href="/atelier.html?start=video"><strong>视频字幕</strong><span lang="en">SRT / VTT</span></a>
  </nav>
 </main>
+<footer class="studio-footer">制作者 <strong>scott</strong></footer>
 <script>
 (() => {
  try {
   const handoff=JSON.parse(localStorage.getItem('tw-atelier-decision-handoff')||'null');
   const age=Date.now()-Date.parse(handoff?.at||'');
-  if(handoff?.source&&handoff.draft&&age>=0&&age<20*60*1000)location.replace('/index.html');
+  if(handoff?.source&&handoff.draft&&age>=0&&age<20*60*1000)document.getElementById('openWorkspace').href='/index.html';
  } catch {}
 })();
 </script>

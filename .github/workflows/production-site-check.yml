@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/production-site-check.yml'
+      - '译者决策工作台_公开双模式版/home.html'
+      - '译者决策工作台_公开双模式版/transhelper-home.css'
+      - '译者决策工作台_公开双模式版/vercel.json'
       - '译者决策工作台_公开双模式版/atelier-core.html'
       - '译者决策工作台_公开双模式版/atelier.html'
       - '译者决策工作台_公开双模式版/subtitle-editor.html'
@@ -56,7 +59,8 @@ jobs:
                 break
               fi
             done
-            if "$matches"; then
+            if "$matches" && curl --fail --silent --show-error --max-time 8 "$BASE/?rev=$GITHUB_SHA" -o /tmp/production-root &&
+               cmp --silent home.html /tmp/production-root; then
               echo "Production evidence assets match $GITHUB_SHA"
               exit 0
             fi
