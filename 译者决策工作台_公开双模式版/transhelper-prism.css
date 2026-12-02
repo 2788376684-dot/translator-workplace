@@ -1,0 +1,133 @@
+/* Shared materials for the workspace, subtitle editor, and account sheet. */
+:root {
+ --prism-ink:#171c35;
+ --prism-dark:#15172d;
+ --prism-lavender:#b8b8ff;
+ --prism-mint:#a8eddf;
+ --prism-blue:#4255d9;
+ --prism-paper:#fbfcff;
+ --prism-wallpaper:radial-gradient(ellipse at 98% 2%,#c3baff 0,transparent 52%),
+  radial-gradient(ellipse at 76% 84%,#a8eddf 0,transparent 46%),
+  linear-gradient(142deg,#ecedff 12%,#e1ebff 55%,#e5f7f7);
+ --tx-spring:cubic-bezier(.2,1,.36,1);
+}
+html body .app, html body .app:is(.text-workspace,.parameter-view,.video-source) {
+ background:var(--prism-wallpaper)!important;
+ color:var(--prism-ink);
+}
+html body .app:is(.text-workspace,.parameter-view,.video-source,:not(.parameter-view)) .sidebar {
+ background:radial-gradient(ellipse at 0 0,#41416e,transparent 54%),
+  linear-gradient(155deg,#22253f,var(--prism-dark) 65%,#20283c)!important;
+ color:#f8f9ff!important;
+ border-right:1px solid #555987!important;
+}
+html body .sidebar :is(.th-brand-name,.side-label,.workflow-label,#th-ai-state-heading,.logo-text) {
+ color:#edf0ff!important;
+}
+html body .sidebar :is(.side-label,.workflow-label,#th-ai-state-heading){opacity:.76}
+html body .sidebar .th-brand-symbol {
+ background:linear-gradient(135deg,#e2dcff,#9eaefb 58%,#a6efde)!important;
+ color:#151838!important;border:0!important;box-shadow:0 6px 20px #0b102f48!important;
+}
+html body .sidebar :is(.th-sidebar-tool,.new-project,#projectSelect),html body .sidebar #workspaceCloud a {
+ background-color:#ffffff13!important;
+ color:#f3f3ff!important;
+ border:1px solid #d3d9ff33!important;
+ box-shadow:none!important;
+}
+html body .sidebar #projectSelect {color-scheme:dark;text-align:left!important;text-align-last:left!important}
+html body .sidebar #projectSelect option {background:#22263f;color:#fff}
+html body .sidebar :is(#saveIndicator,.side-bottom .text-btn,.th-global-cloud-status) {color:#cdd7fb!important}
+html body .sidebar .side-bottom {border-color:#c2caff38!important}
+html body .sidebar #th-ai-state-row #modeTop {
+ background:linear-gradient(112deg,#f5edff,#d6dfff 64%,#c8f5ed)!important;
+ color:#252950!important;border:1px solid #ffffffad!important;
+ justify-content:center!important;
+}
+html body .sidebar #modeTop::before {
+ content:'';width:7px;height:7px;border-radius:50%;margin-inline-end:8px;background:#586583;
+}
+html body .sidebar #modeTop[data-mode=default]::before{background:#177961}
+html body .sidebar #modeTop[data-mode=personal]::before{background:#5943bb}
+html body .app .topbar {
+ background:#fafaffaa!important;
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+ backdrop-filter:blur(18px) saturate(140%);
+ border-color:#ffffff8c!important;
+}
+html body .app .main { background:transparent!important; }
+html body .app .stagebar {
+ background:#f8faff80!important;border:1px solid #ffffff9c!important;
+ border-radius:17px;padding-inline:14px!important;margin-bottom:14px;
+}
+html body .app .stagebar :is(.stage-caption,#stageSub) {color:#354269!important}
+html body .app #th-top-flow {border:0;gap:9px}
+html body .app #th-top-flow .nav-step {
+ background:#ffffff75!important;border-color:#fff!important;
+ color:#303653!important;border-radius:13px!important;
+}
+html body .app #th-top-flow .nav-step.active {
+ background:linear-gradient(115deg,#e1dcff,#c9e9fb)!important;
+ color:#22295a!important;border-color:#9da7e2!important;
+ box-shadow:inset 0 1px #ffffffb3,0 4px 12px #5b62a026!important;
+}
+html body .app #th-top-flow .nav-step[data-step=revision].active {background:linear-gradient(115deg,#eadcff,#f5e3fc)!important}
+html body .app #th-top-flow .nav-step[data-step=final].active {background:linear-gradient(115deg,#d4f3ec,#e8f8f2)!important}
+html body .app :is(.pane,.segments,.summary-panel,#knowledgeEvidence,.dialog),html body .dialog {
+ background:var(--prism-paper)!important;border-color:#dce3f5!important;
+ border-radius:17px!important;box-shadow:0 10px 30px #283a7212!important;
+}
+html body .app :is(.pane-top,.segments-head),html body .dialog :is(.modal-head,.modal-foot) {
+ background:#f0f3ff!important;border-color:#e2e7fa!important;color:#29375c!important;
+}
+html body .app :is(.btn.primary,.btn-primary),html body .dialog .btn.primary {
+ background:#394bbd!important;border-color:#394bbd!important;color:#fff!important;
+}
+html body .app :is(.editor-text,.readbox),html body .dialog textarea {color:var(--prism-ink)!important}
+html body .app :is(#specialWorkflow,#knowledgeEvidence){background:#f7faffd9!important}
+html body .app #specialWorkflow [aria-current=step]{background:#3746a0!important;color:#fff!important}
+html body .app :is(button,summary,a,input,textarea,select):focus-visible {outline:2px solid #626fdb!important;outline-offset:3px!important}
+html body select:not([multiple]):not([size]) {
+ appearance:none;
+ padding-inline-end:25px!important;
+ background-image:radial-gradient(circle,currentColor 1px,transparent 1.6px),radial-gradient(circle,currentColor 1px,transparent 1.6px)!important;
+ background-position:right 9px center,right 14px center!important;
+ background-size:4px 4px!important;background-repeat:no-repeat!important;
+}
+summary {list-style:none}
+summary::-webkit-details-marker {display:none}
+summary::marker {content:''}
+html body :is(#knowledgeEvidence,#knowledgeEvidenceBody,.knowledge-dialog) summary::after {
+ content:'+';margin-inline-start:8px;font-weight:650;color:#4853a1;
+}
+html body :is(#knowledgeEvidence,#knowledgeEvidenceBody,.knowledge-dialog) details[open]>summary::after,
+html body details#knowledgeEvidence[open]>summary::after {content:'−'}
+html body.prism-subtitle,html body.prism-account {background:var(--prism-wallpaper)!important;color:var(--prism-ink)}
+html body.prism-subtitle header,html body.prism-account .card {
+ background:#fafbfff0!important;border-color:#d8dff5!important;
+}
+html body.prism-subtitle :is(.tools,.wrap) {
+ background:#f9faffd9!important;border-color:#d9e0f5!important;
+}
+html body.prism-subtitle .tools {border-radius:15px 15px 0 0}
+html body.prism-subtitle :is(.editor-head,.tool-menu[open] summary) {background:#e8edff!important;color:#283568}
+html body.prism-subtitle :is(.cue,.placeholder) {border-color:#cbd6ef}
+html body.prism-subtitle .cue.active {border-color:#675cce}
+html body.prism-subtitle button.primary {background:#394bbd!important;border-color:#394bbd!important}
+html body.prism-subtitle .export-controls {background:#eef3ff}
+html body.prism-subtitle .tool-menu summary::after {content:'+'}
+html body.prism-subtitle .tool-menu[open] summary::after {content:'−'}
+html body #th-account-dialog {background:#e6eaff!important}
+@media (hover:hover) and (pointer:fine) {
+ html body .sidebar :is(.th-sidebar-tool,.new-project),html body .sidebar #workspaceCloud a {transition:background-color 140ms ease}
+ html body .sidebar :is(.th-sidebar-tool,.new-project):hover,html body .sidebar #workspaceCloud a:hover {background-color:#ffffff27!important}
+}
+@media (prefers-reduced-motion:no-preference) {
+ html body :is(.dialog,.knowledge-dialog)[open],html body.prism-subtitle .tool-menu[open]>div {
+  animation:prism-reveal 180ms var(--tx-spring) both;
+  transform-origin:top center;
+ }
+ @keyframes prism-reveal {from {opacity:0;transform:translateY(-4px) scale(.985)}to {opacity:1;transform:none}}
+}
+html body .app.text-workspace .workgrid:has(#sourceEditor) {align-content:start;grid-auto-rows:auto}
+html body .app #openSubtitleProject {display:none!important}

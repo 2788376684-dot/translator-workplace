@@ -18,10 +18,5 @@
 #workspaceCloud .th-global-cloud-status { max-width:100%; }
 #modeTop { cursor:pointer; width:100%; }
 #modeTop:focus-visible, #workspaceCloud a:focus-visible { outline:2px solid #1873a3; outline-offset:2px; }
-#modeTop::after { content:'⌄'; margin-inline-start:8px; }
 #openAISettings { display:none!important; }
-.stagebar {
- background-image:linear-gradient(90deg,#3c8ab1,#91bfd0 72%,transparent);
- background-repeat:no-repeat; background-size:0 2px;
-}
 .app.video-source .workgrid, .app.video-source #stageActions { display:none!important; }

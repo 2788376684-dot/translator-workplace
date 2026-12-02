@@ -38,7 +38,6 @@ body.embedded > header{display:none}
 .tool-utilities .status{margin-inline-start:auto;align-self:center}
 .tool-menu summary{list-style:none;cursor:pointer;border:1px solid #ccd8e4;border-radius:7px;display:flex;align-items:center;gap:8px;color:#274663}
 .tool-menu summary::-webkit-details-marker{display:none}
-.tool-menu summary::after{content:'⌄'}
 .tool-menu[open] summary{background:#e9f1f7}
 .tool-menu > div{margin-top:7px}
 #clear{color:#9a3434}
@@ -49,8 +48,8 @@ body.embedded .wrap{height:auto;min-height:0}
 body.embedded .cues{max-height:560px}
 @media(max-width:620px){.tools{padding-inline:12px}.tool-group{grid-template-columns:1fr;gap:4px}.tool-group h2{line-height:20px}.tool-utilities .status{margin-inline-start:0}}
 
-</style></head><body>
-<header><div><h1>Transhelper · 字幕编辑器</h1></div><a href="/atelier.html">← 返回翻译工作台</a></header>
+</style><link rel="stylesheet" href="/transhelper-prism.css"></head><body class="prism-subtitle">
+<header><div><h1>Transhelper · 字幕编辑器</h1></div><a href="/atelier.html">返回翻译工作台</a></header>
 <div class="tools">
 <section class="tool-group" aria-labelledby="subImport"><h2 id="subImport">导入</h2><div class="tool-controls">
 <button id="mediaBtn" class="primary">导入视频</button><input id="media" type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mp3,.wav,.m4a">

@@ -24,7 +24,7 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 #status a{color:#1266d6}
 </style>
 <link rel="stylesheet" href="/transhelper-shell-experience.css?v=3">
-</head>
+<link rel="stylesheet" href="/transhelper-prism.css"></head>
 <body>
 <a id="account-entry" href="/account.html" aria-label="打开账户与云端">账户与云端</a>
 <div id="th-account-panel" hidden><div id="th-account-dialog" role="dialog" aria-modal="true" aria-label="账户与云端"><button type="button" id="th-account-close" aria-label="关闭账户与云端">×</button><iframe id="th-account-frame" title="账户与云端"></iframe></div></div>
@@ -138,7 +138,7 @@ function show(){
   }
   if(!d.getElementById('transhelper-brand-loader')){
    const brand=d.createElement('script');
-   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=3';
+   brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=4';
    brand.onerror=()=>console.warn('Transhelper branding unavailable.');
    d.head.appendChild(brand);
   }
@@ -238,7 +238,7 @@ function show(){
   if(!d.getElementById('th-navigation-swap-loader')){
    const layout=d.createElement('script');
    layout.id='th-navigation-swap-loader';
-   layout.src='/transhelper-navigation-swap.js?v=workspace-ready-1';
+   layout.src='/transhelper-navigation-swap.js?v=prism-1';
    layout.onerror=()=>console.warn('Navigation swap unavailable; original layout remains usable.');
    d.head.appendChild(layout);
   }

@@ -55,7 +55,6 @@ body.th-native-header-compact .topbar > .top-right{display:none!important;}
  box-shadow:inset 0 0 0 1px rgba(42,122,233,.035),0 1px 5px rgba(45,112,203,.045)!important;
 }
 #th-top-flow .nav-step:active{background:#e4eefb!important;transform:none!important;}
-#th-top-flow .th-flow-connector{color:#9baabd;}
 #th-top-flow .th-global-cloud-link{
  background:#fff!important;border-color:#dce5f1!important;border-radius:11px!important;
  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease!important;

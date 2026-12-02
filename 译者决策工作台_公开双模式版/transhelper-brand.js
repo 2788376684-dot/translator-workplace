@@ -12,7 +12,7 @@ function buildBrand(doc){
  const symbol=doc.createElement('span');
  symbol.className='th-brand-symbol';
  symbol.setAttribute('aria-hidden','true');
- symbol.innerHTML='<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M10 11.5H26M18 11.5V25" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 18.5L28 22.5L24 26.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".68"/></svg>';
+ symbol.innerHTML='<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M10 11.5H26M18 11.5V25" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><circle cx="25" cy="25" r="1.85" fill="currentColor"/></svg>';
  const copy=doc.createElement('span');
  copy.className='th-brand-copy';
  const name=doc.createElement('strong');

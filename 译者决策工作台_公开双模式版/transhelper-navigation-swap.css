@@ -10,7 +10,6 @@ body.th-navigation-swapped .topbar{
  margin:0;padding:0 0 8px;border-bottom:1px solid #e9edf2;
  overflow-x:auto;scrollbar-width:thin;
 }
-.th-flow-connector{display:inline-flex;flex:0 0 16px;align-items:center;justify-content:center;color:#9aa8b8;font-size:17px;font-weight:500;line-height:1;user-select:none;pointer-events:none;white-space:nowrap}
 .th-top-flow-caption{flex:0 0 auto;font:600 11px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#798799;margin-right:5px;white-space:nowrap}
 .th-top-flow .nav-step{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
@@ -45,7 +44,6 @@ body.th-navigation-swapped .topbar{
 .th-sidebar-tools .th-sidebar-tool:focus-visible{outline:2px solid #0071e3!important;outline-offset:2px}
 @media(max-width:760px){
  .th-top-flow{gap:5px;padding-bottom:6px}
- .th-flow-connector{flex-basis:12px;font-size:14px}
  .th-top-flow .nav-step{flex:0 0 112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;padding:6px 9px!important}
  .th-top-flow-caption{font-size:10px}
 }
@@ -61,7 +59,6 @@ body.th-navigation-swapped .topbar #th-top-flow{
  box-sizing:border-box!important;flex:1 1 115px!important;
  width:auto!important;min-width:98px!important;max-width:none!important;
 }
-#th-top-flow .th-flow-connector{flex:0 0 12px}
 #th-top-flow .th-global-cloud{flex:0 0 auto!important;min-width:0!important}
 #th-top-flow .th-global-cloud-status{max-width:125px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){
