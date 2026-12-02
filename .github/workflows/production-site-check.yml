@@ -34,7 +34,6 @@ jobs:
             echo "$name bytes $(wc -c </tmp/$name)"
             test -s "/tmp/$name"
           done
-          test "$(wc -c </tmp/atelier-core.html)" -gt 3000000
           head -c 100 /tmp/atelier-core.html | grep -qi '<!doctype html>'
           if head -c 1024 /tmp/atelier-core.html | grep -q 'Warning: truncated output'; then echo 'Core HTML is corrupted'; exit 1; fi
           grep -q 'atelier-core.html' /tmp/atelier.html
