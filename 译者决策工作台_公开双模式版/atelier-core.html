@@ -941,6 +941,11 @@ async function startWorkspace(){
   boot();
   document.documentElement.dataset.workspaceState='ready';
   const start=new URLSearchParams(location.search).get('start');
+  if(start==='text'&&(proj().kind!=='text'||proj().videoMode)){
+   const text=state.projects.find(p=>p.kind==='text'&&!p.videoMode)||newProj();
+   if(!state.projects.includes(text))state.projects.push(text);
+   selectProject(text,true);
+  }
   if(start==='ocr'&&proj().kind!=='parameter')$('quickOCR').click();
   if(start==='video'&&!proj().videoMode)openNewSubtitleProject(proj());
  }catch(error){
