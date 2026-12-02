@@ -7,7 +7,7 @@ const bridge=core.slice(core.indexOf("window.addEventListener('message',event=>{
 function harness(){
  const messages=[],source={postMessage:(...args)=>messages.push(args)},project={id:'p1'},entry={frame:{contentWindow:source,style:{}},ready:false,pending:{name:'video.mp4'}};
  let handler,saves=0;
- const context={window:{addEventListener:(type,fn)=>{handler=fn}},location:{origin:'https://workspace.test'},videoEditors:new Map([['p1',entry]]),state:{projects:[project]},persist:()=>saves++,syncVideoProgress:()=>{},toast:()=>{}};
+ const context={window:{addEventListener:(type,fn)=>{handler=fn}},location:{origin:'https://workspace.test'},videoEditors:new Map([['p1',entry]]),state:{projects:[project]},persist:()=>saves++,syncVideoProgress:()=>{},refreshProjectPicker:()=>{},toast:()=>{}};
  vm.runInNewContext(bridge,context);
  return {project,entry,source,messages,context,get saves(){return saves},send(data,origin='https://workspace.test',sender=source){handler({data,origin,source:sender})}};
 }
@@ -35,4 +35,20 @@ test('video editor is outside the text grid hidden by the production subtitle la
  const workspaceMarkup=core.slice(core.indexOf('<main class="main">'),core.indexOf('</main>'));
  assert.match(workspaceMarkup,/<div id="stageContent"[^>]*><\/div>\s*<\/div>\s*<section id="videoWorkspace" hidden><\/section>/);
  assert.doesNotMatch(core,/\$\('stageContent'\)\.after\(area\)/);
+});
+
+test('workspace snapshots omit empty imports while preserving content and the return project',()=>{
+ const scope={};
+ const helper=core.slice(core.indexOf('const legacyOCRChecks='),core.indexOf('function selectProject('));
+ vm.runInNewContext(helper+'\nthis.workspaceSnapshot=workspaceSnapshot;',scope);
+ const text={id:'text',kind:'text',title:'未命名项目',segments:[{id:'s',source:'正文'}]};
+ const empty={id:'empty',videoMode:true,title:'字幕项目',videoOriginProjectId:'text',subtitle:{clips:[{cues:[{source:' ',target:''}]}]}};
+ const media={id:'media',videoMode:true,title:'字幕项目',draftUntilContent:true,subtitle:{clips:[{media:{name:'clip.mp4'},cues:[]}]}};
+ const raw={projects:[text,empty,media],active:'empty',seg:'unknown',step:'draft'};
+ const saved=scope.workspaceSnapshot(raw);
+ assert.deepEqual(saved.projects.map(p=>p.id),['text','media']);
+ assert.equal(saved.active,'text');
+ assert.equal(saved.seg,'s');
+ assert.equal(saved.step,'source');
+ assert.equal(raw.projects.length,3);
 });

@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id),key='transhelper-standalone-subtitle-v1'
 const setStatus=s=>$('status').textContent=s;
 const embedded=window.parent!==window&&new URLSearchParams(location.search).has('embedded');
 if(embedded)document.body.classList.add('embedded');
-let projectReady=!embedded;
+let projectReady=!embedded,retainedMedia=null;
 const cueId=()=>crypto.randomUUID();
 const fmt=n=>{n=Math.max(0,Number(n)||0);let h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=Math.floor(n%60),ms=Math.round((n-Math.floor(n))*1000);return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+'.'+String(ms).padStart(3,'0')};
 const parseTime=s=>{let match=String(s||'').trim().replace(',','.').match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);if(!match)return NaN;return (+(match[1]||0))*3600+(+match[2])*60+(+match[3])+Number(String(match[4]||'0').padEnd(3,'0'))/1000};
@@ -82,9 +82,10 @@ function save(){
  if(embedded){
   if(!projectReady)return;
   const file=$('media').files[0];
+  if(file)retainedMedia={name:file.name,size:file.size,type:file.type};
   window.parent.postMessage({type:'TH_VIDEO_SAVE',snapshot:{
-   schema:'transhelper.subtitle-project.v1',active:'editor',clips:[{id:'editor',title:file?.name||'字幕项目',
-    media:file?{name:file.name,size:file.size,type:file.type}:null,selected:active,cues:rows}]
+   schema:'transhelper.subtitle-project.v1',active:'editor',clips:[{id:'editor',title:retainedMedia?.name||'字幕项目',
+    media:retainedMedia,selected:active,cues:rows}]
   }},location.origin);
   setStatus('已更新项目字幕');
   return;
@@ -182,7 +183,7 @@ $('subsBtn').onclick=()=>$('subs').click();$('subs').onchange=async e=>{let f=e.
 $('add').onclick=()=>{let start=player?player.currentTime:rows.length?rows[rows.length-1].end:0;rows.push(clean({start,end:start+2,source:'',target:''}));active=rows.length-1;save();render(true)};
 $('exportSrt').onclick=()=>{if(!rows.length)return setStatus('尚无字幕可导出');const mode=$('exportMode').value;download(emit('srt',mode),'transhelper-'+mode+'.srt')};$('exportVtt').onclick=()=>{if(!rows.length)return setStatus('尚无字幕可导出');const mode=$('exportMode').value;download(emit('vtt',mode),'transhelper-'+mode+'.vtt')};$('backup').onclick=()=>download(JSON.stringify({format:'transhelper-subtitle-v1',cues:rows},null,2),'transhelper-subtitles.json','application/json');
 $('restoreBtn').onclick=()=>$('restore').click();$('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.cues))throw Error('文件缺少字幕记录');if(rows.length&&!confirm('恢复备份将覆盖当前字幕文本，继续？'))return;rows=x.cues.map(clean);if(new Set(rows.map(r=>r.id)).size!==rows.length)rows.forEach(r=>r.id=cueId());save();render();setStatus('已恢复 '+rows.length+' 条字幕')}catch(err){setStatus('备份读取失败：'+err.message)}e.target.value=''};
-$('clear').onclick=()=>{if(!confirm('清空全部字幕及本地保存的内容？媒体连接也将解除，此操作不可撤销。'))return;rows=[];active=-1;if(player){player.pause();player.removeAttribute('src');player.load()}if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;player=null;$('placeholder').hidden=false;$('video').style.display='none';$('audio').style.display='none';$('mediaInfo').textContent='媒体文件只在本机浏览器中使用，不上传服务器。';save();render();setStatus('已清空');updateSubtitlePreview()};
+$('clear').onclick=()=>{if(!confirm('清空全部字幕及本地保存的内容？媒体连接也将解除，此操作不可撤销。'))return;rows=[];active=-1;retainedMedia=null;$('media').value='';if(player){player.pause();player.removeAttribute('src');player.load()}if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;player=null;$('placeholder').hidden=false;$('video').style.display='none';$('audio').style.display='none';$('mediaInfo').textContent='媒体文件只在本机浏览器中使用，不上传服务器。';save();render();setStatus('已清空');updateSubtitlePreview()};
 
 
 /* Export a caption-burned video locally when the browser supports canvas recording.
@@ -354,6 +355,7 @@ if(embedded){
   const data=event.data;
   if(data?.type==='TH_VIDEO_INIT'){
    const clip=data.snapshot?.clips?.[0];
+   retainedMedia=clip?.media||null;
    rows=(clip?.cues||[]).map(clean);
    active=clip?.selected??-1;
    const languages={'中文':'zh-CN','英语':'en','日语':'ja','法语':'fr'};

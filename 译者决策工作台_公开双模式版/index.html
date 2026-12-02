@@ -106,7 +106,7 @@ function show(){
   if(!d.getElementById('th-focused-subtitles-loader')){
    const simplified=d.createElement('script');
    simplified.id='th-focused-subtitles-loader';
-   simplified.src='/transhelper-subtitle-simplify.js?v=3';
+   simplified.src='/transhelper-subtitle-simplify.js?v=4';
    simplified.onerror=()=>console.warn('Focused subtitle layout unavailable; original editor remains accessible.');
    d.head.appendChild(simplified);
   }
