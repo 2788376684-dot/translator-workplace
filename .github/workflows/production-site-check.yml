@@ -58,7 +58,7 @@ jobs:
                 break
               fi
             done
-            if "$matches" && curl --fail --silent --show-error --max-time 8 "$BASE/?rev=$GITHUB_SHA" -o /tmp/production-root &&
+            if "$matches" && curl --fail --location --silent --show-error --max-time 8 "$BASE/?rev=$GITHUB_SHA" -o /tmp/production-root &&
                cmp --silent home.html /tmp/production-root; then
               echo "Production evidence assets match $GITHUB_SHA"
               exit 0
