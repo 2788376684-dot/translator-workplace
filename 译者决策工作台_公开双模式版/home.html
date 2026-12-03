@@ -5,7 +5,7 @@
 <meta name="description" content="Transhelper：文本、图片、字幕翻译工作台。制作者 scott。">
 <meta name="theme-color" content="#0c1117">
 <title>Transhelper</title>
-<link rel="stylesheet" href="/transhelper-home.css?v=2">
+<link rel="stylesheet" href="/transhelper-home.css?v=3">
 </head>
 <body class="studio-home">
 <header class="studio-header">
@@ -14,13 +14,14 @@
 </header>
 <main class="studio-main">
  <section class="studio-hero" aria-labelledby="studio-title">
-  <div class="studio-art" aria-hidden="true">
-   <div class="studio-sheet studio-sheet-source"><span>译</span></div>
-   <div class="studio-sheet studio-sheet-target"><span>Aa</span></div>
-  </div>
+  <figure class="studio-art" aria-label="原文与译文之间的第三空间">
+   <canvas id="translationLight" aria-hidden="true"></canvas>
+   <figcaption><span>原文</span><span lang="en">Third Space</span><span>译文</span></figcaption>
+  </figure>
+  <button class="studio-motion" id="studioMotion" type="button" hidden>暂停光影</button>
   <div class="studio-intro">
-   <h1 id="studio-title">翻译工作台</h1>
-   <p>文本、图片、字幕。</p>
+   <h1 id="studio-title">语言之间</h1>
+   <p>原文与译文之间的第三空间。</p>
    <a class="studio-primary" id="openWorkspace" href="/atelier.html">打开工作台</a>
   </div>
  </section>
@@ -40,5 +41,6 @@
  } catch {}
 })();
 </script>
+<script src="/transhelper-third-space.js" defer></script>
 </body>
 </html>

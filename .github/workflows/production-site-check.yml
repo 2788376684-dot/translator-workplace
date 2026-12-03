@@ -6,6 +6,7 @@ on:
       - '.github/workflows/production-site-check.yml'
       - '译者决策工作台_公开双模式版/home.html'
       - '译者决策工作台_公开双模式版/transhelper-home.css'
+      - '译者决策工作台_公开双模式版/transhelper-third-space.js'
       - '译者决策工作台_公开双模式版/vercel.json'
       - '译者决策工作台_公开双模式版/atelier-core.html'
       - '译者决策工作台_公开双模式版/atelier.html'
@@ -50,7 +51,7 @@ jobs:
           gzip -t week8-engine.gz
           for attempt in {1..10}; do
             matches=true
-            for name in index.html atelier.html home.html atelier-core.html week8-engine.gz transhelper-home.css transhelper-ai-progress.js transhelper-quick-actions.js transhelper-quick-actions.css workspace-modes.css transhelper-prism.css transhelper-brand.js transhelper-header-layout.js transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html account.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
+            for name in index.html atelier.html home.html atelier-core.html week8-engine.gz transhelper-home.css transhelper-third-space.js transhelper-ai-progress.js transhelper-quick-actions.js transhelper-quick-actions.css workspace-modes.css transhelper-prism.css transhelper-brand.js transhelper-header-layout.js transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html account.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
               if ! curl --fail --silent --show-error --max-time 8 "$BASE/$name?rev=$GITHUB_SHA" -o "/tmp/production-$name" ||
                  ! cmp --silent "$name" "/tmp/production-$name"; then
                 echo "$name does not yet match $GITHUB_SHA"
