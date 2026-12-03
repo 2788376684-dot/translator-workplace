@@ -152,6 +152,12 @@ function clicked(button){
  if(/^(?:AI|智能).*(?:生成初稿|开始审校|翻译|校对)/.test(label))return label;
  return '';
 }
+D.addEventListener('th-knowledge-request-review',()=>{
+ if(active?.inflight)return;
+ window.clearTimeout(launchTimer);
+ window.clearTimeout(finishedTimer);
+ if(panel)panel.hidden=true;
+});
 D.addEventListener('click',event=>{
  const button=event.target?.closest?.('button');
  if(!button||button.disabled)return;

@@ -23,3 +23,8 @@
  max-height: 240px; overflow: auto; background: var(--sidebar); border-radius: 7px; padding: 8px;
 }
 .knowledge-result .btn { margin-right: 7px; }
+.knowledge-tabs .btn[aria-pressed="true"] { background:#e6eff4; border-color:#adbfcb; color:#223d50; }
+.knowledge-request .modal-body { display:grid; gap:10px; }
+.knowledge-request h2,.knowledge-request p { margin:0; }
+.knowledge-request label { overflow-wrap:anywhere; }
+.knowledge-request .knowledge-row { justify-content:flex-end; }

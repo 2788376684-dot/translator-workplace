@@ -49,3 +49,26 @@ test('AI evidence stays within site limits and leaves original messages intact',
  const max=Array.from({length:18},()=>({role:'assistant',content:'test'}));
  assert.equal(K.augment(max,[chunk],'model'),max);
 });
+
+test('reference preview contains exactly the excerpts that will be sent',()=>{
+ const messages=[{role:'user',content:'Translate'}];
+ const candidates=Array.from({length:8},(_,i)=>({libraryId:'l',id:String(i),source:'规范',locator:'第 '+i+' 行',text:'证'.repeat(950)}));
+ const plan=K.prepareRequest(messages,candidates,'model');
+ assert.ok(plan.rows.length>0&&plan.rows.length<candidates.length);
+ assert.equal(plan.rows[0].excerpt.length,650);
+ assert.deepEqual(JSON.parse(plan.messages[0].content.split('\n').at(-1)),plan.rows);
+ assert.deepEqual(K.prepareRequest(messages,[],'model'),{messages,rows:[]});
+});
+
+test('bilingual audit escapes content, preserves project order and includes historical citations',()=>{
+ const html=K.auditHTML('<project>',[{id:'a',label:'第一段',source:'原文',translation:'Final <script>'},{id:'b',label:'第二段',source:'次段',translation:''}],[
+  {targetId:'a',source:'规范',locator:'行 4',text:'<b>Evidence</b>',needsReview:true},
+  {targetId:'deleted',source:'旧文档',locator:'行 7',text:'已归档',targetSource:'已移除的段落',needsReview:true}
+ ]);
+ assert.match(html,/&lt;project&gt;/);
+ assert.match(html,/&lt;script&gt;/);
+ assert.doesNotMatch(html,/<script>/);
+ assert.match(html,/历史位置.*已移除的段落/);
+ assert.ok(html.indexOf('第一段')<html.indexOf('第二段'));
+ assert.match(html,/规范 · 行 4 · 需重新核查/);
+});

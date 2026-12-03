@@ -124,12 +124,12 @@
 </dialog>
 <section id="stageAI" class="ai-pop" hidden><div class="ai-pop-head"><strong id="stageAITitle">AI 助手</strong><button class="icon-btn" type="button" id="closeStageAI" aria-label="关闭 AI 助手">×</button></div><div class="chat-log" id="stageAIChat"></div><div class="chat-entry"><textarea id="stageAIInput" rows="3" placeholder="输入问题，AI 将参考当前阶段的内容"></textarea><button class="btn primary" id="sendStageAI" type="button">发送问题</button></div></section><input id="fileInput" type="file" hidden accept=".txt,.docx,.json"><div id="toast" role="status" aria-live="polite" hidden></div>
 <script id="bootstrap-state" type="application/json">null</script>
-<link rel="stylesheet" href="/knowledge.css">
+<link rel="stylesheet" href="/knowledge.css?v=evidence-2">
 <link rel="stylesheet" href="/workspace-modes.css?v=2">
 <link rel="stylesheet" href="/transhelper-prism.css?v=studio-1">
 <script src="/tw-account-workspace.js?v=1"></script>
-<script src="/knowledge-core.js"></script>
-<script src="/knowledge-workbench.js"></script>
+<script src="/knowledge-core.js?v=evidence-2"></script>
+<script src="/knowledge-workbench.js?v=evidence-2"></script>
 <script src="/localization-workflow.js"></script>
 <script>'use strict';(()=>{
 const $=id=>document.getElementById(id),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -204,24 +204,27 @@ function writeWorkspace(raw){
  lastSavedWorkspace=saved;
 }
 
-function knowledgeTargets(p=proj()){
+function knowledgeTargets(p=proj(),wholeProject=false){
  if(p.videoMode){
   const clip=p.subtitle?.clips?.find(c=>c.id===p.subtitle.active);
-  const cues=clip?.cues||[];
-  const selected=cues[clip?.selected];
-  const label=(r,i)=>'字幕 '+(i+1)+' · '+r.source.slice(0,45);
-  const final=new Map((p.standaloneVideo?cues:clip?.workflow?.versions?.final||[]).map(r=>[r.id,r.target]));
-  const entries=cues.map((r,i)=>({id:clip.id+'/'+r.id,label:label(r,i),source:r.source,translation:final.get(r.id)||''}));
-  return selected?[entries[clip.selected],...entries.filter((_,i)=>i!==clip.selected)]:entries;
+  const entriesFor=c=>{
+   const cues=c?.cues||[];
+   const final=new Map((p.standaloneVideo?cues:c?.workflow?.versions?.final||[]).map(r=>[r.id,r.target]));
+   return cues.map((r,i)=>({id:c.id+'/'+r.id,label:(wholeProject&&c.title?c.title+' · ':'')+'字幕 '+(i+1)+' · '+r.source.slice(0,45),source:r.source,translation:final.get(r.id)||''}));
+  };
+  if(wholeProject)return (p.subtitle?.clips||[]).flatMap(entriesFor);
+  const entries=entriesFor(clip);
+  return entries[clip?.selected]?[entries[clip.selected],...entries.filter((_,i)=>i!==clip.selected)]:entries;
  }
  if(p.kind==='parameter'){
   const data=p.parameter;
   return [{id:p.id,label:'参数表',source:data?[...data.models,...data.rows.flatMap(r=>r.source),...data.notes.map(n=>n.source)].join('\n'):'',translation:p.segments[0].final}];
  }
- return [seg(),...p.segments.filter(s=>s!==seg())].map(s=>({id:s.id,label:'段落 '+(p.segments.indexOf(s)+1),source:s.source,translation:s.final}));
+ const entries=p.segments.map((s,i)=>({id:s.id,label:s.resourceKey||'段落 '+(i+1),source:s.source,translation:s.final}));
+ return wholeProject?entries:[entries.find(e=>e.id===seg().id),...entries.filter(e=>e.id!==seg().id)].filter(Boolean);
 }
 function boot(){workspaceOwner=localStorage.getItem(WORKSPACE_OWNER);lastSavedWorkspace=localStorage.getItem(KEY);try{let b=JSON.parse($('bootstrap-state').textContent);if(b?.version===4)state=b;else{let a=JSON.parse(localStorage.getItem(KEY)||'null');state=a?.version===4?a:(migrate()||state);}}catch{state=migrate()||state;}migrateVideoProjects();normalizeState();checkLegacyOCR();
- if(window.TWKnowledge&&window.TWKnowledgeWorkbench)knowledge=window.TWKnowledgeWorkbench({state:()=>state,project:proj,targets:knowledgeTargets,stage:()=>state.step,persist,toast,writeWorkspace,openAssociation:()=>{openSettings('project');const list=$('knowledgeProjectLinks').querySelector('details');if(list){list.open=true;list.scrollIntoView({block:'nearest'});list.querySelector('input')?.focus();}}});
+ if(window.TWKnowledge&&window.TWKnowledgeWorkbench)knowledge=window.TWKnowledgeWorkbench({state:()=>state,project:proj,targets:knowledgeTargets,auditTargets:()=>knowledgeTargets(proj(),true),stage:()=>state.step,persist,toast,writeWorkspace,openAssociation:()=>{openSettings('project');const list=$('knowledgeProjectLinks').querySelector('details');if(list){list.open=true;list.scrollIntoView({block:'nearest'});list.querySelector('input')?.focus();}}});
  else $('openKnowledge').hidden=true;
  window.addEventListener('storage',event=>{
   if(event.key===WORKSPACE_OWNER&&event.newValue!==workspaceOwner)window.top.location.reload();
@@ -647,13 +650,19 @@ function termsRender(){$('termsList').innerHTML=proj().terms.map((t,i)=>`<div cl
 function saveSettings(){const p=proj();p.mode=document.querySelector('[name=projectMode]:checked')?.value||'default';p.title=$('projectTitle').value.trim()||'未命名项目';p.tone=$('projectTone').value;p.sourceLang=$('sourceLang').value;p.targetLang=$('targetLang').value;p.instructions=$('projectInstructions').value;state.settings.endpoint=$('apiEndpoint').value.trim();state.settings.model=$('apiModel').value.trim();apiKey=$('apiKey').value.trim();siteAccessCode=$('siteAccessCode').value.trim();persist();}
 function updateAPI(){$('apiPill').textContent=apiKey&&$('apiEndpoint').value&&$('apiModel').value?'已配置':'未配置';}
 async function api(messages,temperature=.25,evidenceTargets){
- const p=proj();
- if(p.mode==='local')throw Error('当前为本地模式；请点击左侧 AI 状态选择在线模式');
+ const p=proj(),mode=p.mode;
+ if(mode==='local')throw Error('当前为本地模式；请点击左侧 AI 状态选择在线模式');
+ const model=mode==='default'?'agnes-2.5-flash':state.settings.model;
+ let plan;
  if(knowledge&&evidenceTargets!==false&&p.knowledgeIds?.length){
   const entries=evidenceTargets??knowledgeTargets(p).slice(0,1);
-  messages=knowledge.augment(messages,p,entries,p.mode==='default'?'agnes-2.5-flash':state.settings.model);
- }if(proj().mode==='default'){if(location.protocol==='file:')throw Error('默认 AI 需要通过已部署的网站访问；本地打开 HTML 请使用离线或个人 AI 模式');const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),50000);try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',...(siteAccessCode?{'x-workspace-access':siteAccessCode}:{})},body:JSON.stringify({model:'agnes-2.5-flash',messages}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'AI 服务暂时不可用（HTTP '+res.status+'）');if(typeof data.content!=='string'||!data.content.trim())throw Error('模型没有返回文本');return data.content.trim();}catch(e){if(e.name==='AbortError')throw Error('Agnes 请求超时');throw e;}finally{clearTimeout(tm);}}if(!apiKey||!state.settings.endpoint||!state.settings.model){openSettings();throw Error('请先在项目设置中填写接口地址、模型和 API Key。')}let url;try{url=new URL(state.settings.endpoint);if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))throw Error();}catch{throw Error('接口地址必须为 HTTPS（localhost 代理例外）');}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{let res=await fetch(url.href,{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model:state.settings.model,messages,temperature}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error((data.error?.message||data.message||'HTTP '+res.status).slice(0,250));const value=data.choices?.[0]?.message?.content;const result=Array.isArray(value)?value.map(v=>v.text||'').join(''):value;if(!String(result||'').trim())throw Error('接口未返回文本');return result.trim();}catch(e){if(e.name==='AbortError')throw Error('请求超时');if(e instanceof TypeError)throw Error('网络或 CORS 失败：服务商可能不允许本地 HTML 直连');throw e;}finally{clearTimeout(tm);}}
-async function withBusy(action,task){if(busy)return toast('已有 AI 请求正在执行');busy=true;document.querySelectorAll('button').forEach(b=>{if(b.id==='runDraft'||b.id==='runReview'||b.id==='askAI'||b.id==='testApi')b.disabled=true});try{await task()}catch(e){toast(action+'失败：'+e.message)}finally{busy=false;document.querySelectorAll('button').forEach(b=>{if(['runDraft','runReview','askAI','testApi'].includes(b.id))b.disabled=false});}}
+  plan=await knowledge.prepare(messages,p,entries,model);
+  if(!plan||proj()!==p||p.mode!==mode)throw Object.assign(Error('已取消本次 AI 请求'),{code:'KNOWLEDGE_REQUEST_CANCELLED'});
+  messages=plan.messages;
+ }
+ const record=()=>{if(plan)knowledge.recordRequest(p,plan.rows);};
+ if(mode==='default'){if(location.protocol==='file:')throw Error('默认 AI 需要通过已部署的网站访问；本地打开 HTML 请使用离线或个人 AI 模式');const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),50000);try{record();const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',...(siteAccessCode?{'x-workspace-access':siteAccessCode}:{})},body:JSON.stringify({model,messages}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'AI 服务暂时不可用（HTTP '+res.status+'）');if(typeof data.content!=='string'||!data.content.trim())throw Error('模型没有返回文本');return data.content.trim();}catch(e){if(e.name==='AbortError')throw Error('Agnes 请求超时');throw e;}finally{clearTimeout(tm);}}if(!apiKey||!state.settings.endpoint||!state.settings.model){openSettings();throw Error('请先在项目设置中填写接口地址、模型和 API Key。')}let url;try{url=new URL(state.settings.endpoint);if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))throw Error();}catch{throw Error('接口地址必须为 HTTPS（localhost 代理例外）');}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{record();let res=await fetch(url.href,{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error((data.error?.message||data.message||'HTTP '+res.status).slice(0,250));const value=data.choices?.[0]?.message?.content;const result=Array.isArray(value)?value.map(v=>v.text||'').join(''):value;if(!String(result||'').trim())throw Error('接口未返回文本');return result.trim();}catch(e){if(e.name==='AbortError')throw Error('请求超时');if(e instanceof TypeError)throw Error('网络或 CORS 失败：服务商可能不允许本地 HTML 直连');throw e;}finally{clearTimeout(tm);}}
+async function withBusy(action,task){if(busy)return toast('已有 AI 请求正在执行');busy=true;document.querySelectorAll('button').forEach(b=>{if(b.id==='runDraft'||b.id==='runReview'||b.id==='askAI'||b.id==='testApi')b.disabled=true});try{await task()}catch(e){toast(e.code==='KNOWLEDGE_REQUEST_CANCELLED'?e.message:action+'失败：'+e.message)}finally{busy=false;document.querySelectorAll('button').forEach(b=>{if(['runDraft','runReview','askAI','testApi'].includes(b.id))b.disabled=false});}}
 function ensureDraftDirection(source){
  const p=proj(),han=(source.match(/[\u3400-\u9fff]/g)||[]).length,latin=(source.match(/[A-Za-z]/g)||[]).length;
  if(latin>=8&&latin>han*4&&p.sourceLang==='中文'&&p.targetLang==='英语'){
@@ -727,10 +736,12 @@ async function runReviewNow(){
    const part=rows.slice(i,i+4);
    try{combined.push(...await requestBatch(part));remember();}
    catch(e){
+    if(e.code==='KNOWLEDGE_REQUEST_CANCELLED')throw e;
     if(reviewRateLimited(e))throw rateLimitedError(e);
     for(const row of part){
      try{combined.push(...await requestBatch([row]));remember();}
      catch(err){
+      if(err.code==='KNOWLEDGE_REQUEST_CANCELLED')throw err;
       if(reviewRateLimited(err))throw rateLimitedError(err);
       // Network, authentication and upstream errors must remain visible.
       // Only model-output shape errors may be converted into a pending
@@ -739,6 +750,7 @@ async function runReviewNow(){
       if(!shapeError)throw Error('第 '+row.index+' 句审校请求失败：'+err.message+'。原有审校决定未被覆盖。');
       try{combined.push(await requestStandalone(row));remember();}
       catch(rescueError){
+       if(rescueError.code==='KNOWLEDGE_REQUEST_CANCELLED')throw rescueError;
        if(reviewRateLimited(rescueError))throw rateLimitedError(rescueError);
        if(!/JSON|建议译文/.test(rescueError.message))
         throw Error('第 '+row.index+' 句审校请求失败：'+rescueError.message+'。原有审校决定未被覆盖。');

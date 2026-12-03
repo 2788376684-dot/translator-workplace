@@ -44,25 +44,27 @@ const checkbox=(text,checked,change)=>{
  label.append(el,document.createTextNode(' '+text));
  return label;
 };
-function download(name,value){
- const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'}));
+function download(name,value,type='json'){
+ const json=type==='json';
+ const url=URL.createObjectURL(new Blob([json?JSON.stringify(value,null,2):value],{type:json?'application/json;charset=utf-8':'text/html;charset=utf-8'}));
  const link=node('a');
  link.href=url;
- link.download=name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_')+'.json';
+ link.download=name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_')+'.'+type;
  document.body.append(link);
  link.click();
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,writeWorkspace,openAssociation}){
+root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,writeWorkspace,openAssociation,auditTargets=targets}){
  const view=document.getElementById('knowledgeEvidence');
  const dialog=document.getElementById('knowledgeManager');
  const body=document.getElementById('knowledgeManagerBody');
  const status=document.getElementById('knowledgeManagerStatus');
  const libraries=()=>Array.isArray(state().knowledgeLibraries)?state().knowledgeLibraries:empty;
  let selected,documentId,scope,defaultTargetId,targetId,manualQuery=null,queryDraft='',cached,prepared,targetSignature;
- let busy=false;
+ let busy=false,browse='related';
+ const reviewRequests=new WeakSet(),lastRequests=new WeakMap();
  function build(){
   const all=libraries();
   if(cached!==all){
@@ -321,7 +323,7 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
   if(summary.textContent!==label)summary.textContent=label;
   view.hidden=!visible;
   if(!visible){view.open=false;return;}
-  if(scope!==p.id){scope=p.id;targetId=null;manualQuery=null;queryDraft='';view.open=false;}
+  if(scope!==p.id){scope=p.id;targetId=null;manualQuery=null;queryDraft='';browse='related';view.open=false;}
   if(!view.open)return;
   const entries=targets();
   if(defaultTargetId!==entries[0]?.id){defaultTargetId=entries[0]?.id;targetId=defaultTargetId;}
@@ -347,10 +349,24 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
   query.oninput=()=>{queryDraft=query.value;};
   const submit=()=>{manualQuery=queryDraft.trim();renderPanel();content.querySelector('input[type=search]')?.focus({preventScroll:true});};
   query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}};
-  bar.append(query,button('检索',submit),button('按原文检索',()=>{manualQuery=null;queryDraft='';renderPanel();}));
+  bar.append(query,button('检索',submit));
   content.append(bar);
+  const tabs=node('div',undefined,'knowledge-row knowledge-tabs');
+  for(const [value,title] of [['related','相关证据'],['all','全部现行'],['used','已采用']]){
+   const tab=button(title,()=>{browse=value;manualQuery=null;queryDraft='';renderPanel();content.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});});
+   tab.setAttribute('aria-pressed',String(browse===value));
+   tabs.append(tab);
+  }
+  content.append(tabs);
+  if(linked.length)content.append(checkbox('发送前核对 AI 参考资料',reviewRequests.has(p),on=>on?reviewRequests.add(p):reviewRequests.delete(p)));
+  const recent=lastRequests.get(p);
+  if(recent)content.append(details('上次发送的参考资料 · '+recent.length+' 条',...recent.map(row=>node('pre',row.source+' · '+row.locator+'\n'+row.excerpt))));
+  const needle=manualQuery?.normalize('NFKC').toLowerCase();
+  const match=c=>!needle||[c.text,c.source,c.locator,c.label,c.id].join(' ').normalize('NFKC').toLowerCase().includes(needle);
   const activeRefs=allRefs.filter(r=>r.targetId===target.id);
-  const results=lookup(p,manualQuery??target.source);
+  const allCurrent=browse==='all'?[...build().chunks.values()].filter(c=>c.status==='current'&&linked.some(l=>l.id===c.libraryId)&&match(c)):null;
+  const results=browse==='related'?lookup(p,manualQuery??target.source):[];
+
   function card(c,ref){
    const now=build().chunks.get(K.key(c));
    const outdated=ref&&(K.stale(ref,now)||targetChanged(ref,entries));
@@ -366,15 +382,26 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
    }));
    return article;
   }
-  if(activeRefs.length){
-   content.append(node('strong','已采用的引用'));
-   for(const ref of activeRefs)content.append(card(ref,ref));
+  if(browse==='used'){
+   const used=activeRefs.filter(match);
+   for(const ref of used)content.append(card(ref,ref));
+   if(!used.length)content.append(node('p','当前引用位置没有符合条件的已采用证据。','muted'));
+  }else{
+   const found=allCurrent||results.map(hit=>hit.chunk);
+   const list=node('div');
+   let shown=0;
+   function showPage(){
+    list.querySelector('.knowledge-more')?.remove();
+    for(const c of found.slice(shown,shown+20)){
+     const adopted=activeRefs.find(r=>K.key(r)===K.key(c)&&!K.stale(r,c)&&!targetChanged(r,entries));
+     list.append(card(c,adopted));
+    }
+    shown+=20;
+    if(shown<found.length){const more=button('显示更多',showPage);more.classList.add('knowledge-more');list.append(more);}
+   }
+   if(found.length){showPage();content.append(list);}
+   else content.append(node('p',browse==='related'?'没有匹配的现行知识块，可查看全部现行资料。':'没有符合条件的现行知识块。','muted'));
   }
-  content.append(node('strong','检索结果'));
-  for(const {chunk} of results){
-   if(!activeRefs.some(r=>K.key(r)===K.key(chunk)&&!K.stale(r,chunk)&&!targetChanged(r,entries)))content.append(card(chunk));
-  }
-  if(!results.length)content.append(node('p','没有匹配的现行知识块。','muted'));
   if(allRefs.length){
    const archived=allRefs.filter(r=>!entries.some(t=>t.id===r.targetId));
    if(archived.length){
@@ -396,6 +423,14 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
     content.append(opts);
    }
   }
+  if(stage()==='final'||p.videoMode){
+   content.append(button('导出双语核对稿',()=>{
+    const items=auditTargets().slice().sort((a,b)=>(a.order??0)-(b.order??0));
+    if(!items.length)return toast('当前项目没有可导出的原文或译文。');
+    const auditRefs=allRefs.map(r=>({...r,needsReview:K.stale(r,build().chunks.get(K.key(r)))||targetChanged(r,items)}));
+    download(p.title+'-双语核对稿',K.auditHTML(p.title,items,auditRefs),'html');
+   }));
+  }
  }
  document.getElementById('openKnowledge').onclick=()=>{
   if(busy)return;
@@ -404,13 +439,53 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
   dialog.showModal();
  };
  view.ontoggle=()=>{if(view.open)renderPanel();};
- return {association,renderPanel,refreshTargets(){if(!view.contains(document.activeElement)&&targetSignature!==signature(targets()))renderPanel();},augment(messages,p,entries,model){
-  if(!p.knowledgeIds?.length)return messages;
+ function chooseRequest(messages,candidates,model){
+  const selected=new Set(K.prepareRequest(messages,candidates,model).rows.map(row=>row.id));
+  const modal=node('dialog',undefined,'dialog knowledge-dialog knowledge-request');
+  const heading=node('h2','本次 AI 参考资料');
+  heading.id='knowledgeRequestHeading';
+  modal.setAttribute('aria-labelledby',heading.id);
+  const body=node('div',undefined,'modal-body');
+  const meta=node('p',undefined,'muted');
+  meta.setAttribute('role','status');
+  const preview=details('查看实际发送的参考摘录');
+  const excerpt=node('pre');
+  preview.append(excerpt);
+  const actions=node('div',undefined,'knowledge-row');
+  let plan;
+  function update(){
+   plan=K.prepareRequest(messages,candidates.filter(c=>selected.has(K.key(c))),model);
+   meta.textContent=plan.rows.length+' 条参考资料将发送'+(selected.size>plan.rows.length?'，超出请求长度的资料已省略。':'。');
+   excerpt.textContent=plan.rows.map(row=>row.source+' · '+row.locator+'\n'+row.excerpt).join('\n\n')||'本次不附带参考资料。';
+  }
+  body.append(heading);
+  for(const c of candidates){
+   const key=K.key(c);
+   body.append(checkbox(c.source+' · '+c.locator,selected.has(key),on=>{
+    if(on)selected.add(key);else selected.delete(key);
+    update();
+   }));
+  }
+  return new Promise(resolve=>{
+   let confirmed=false;
+   actions.append(button('取消请求',()=>modal.close()),button('发送请求',()=>{confirmed=true;modal.close();}));
+   body.append(meta,preview,actions);modal.append(body);
+   modal.onclose=()=>{modal.remove();resolve(confirmed?plan:null);};
+   document.body.append(modal);update();modal.showModal();
+   document.dispatchEvent(new Event('th-knowledge-request-review'));
+  });
+ }
+ async function prepare(messages,p,entries,model){
   const query=[...entries.map(t=>t.source),...messages.filter(m=>m.role==='user').slice(-1).map(m=>m.content)].join('\n');
   const eligible=refs(p).filter(r=>p.knowledgeIds.includes(r.libraryId)&&!targetChanged(r,entries)&&!K.stale(r,build().chunks.get(K.key(r))));
   const evidence=new Map();
   for(const r of [...eligible,...lookup(p,query).map(x=>x.chunk)])if(!evidence.has(K.key(r)))evidence.set(K.key(r),r);
-  return K.augment(messages,[...evidence.values()],model);
- }};
+  const candidates=[...evidence.values()];
+  return candidates.length&&reviewRequests.has(p)?chooseRequest(messages,candidates,model):K.prepareRequest(messages,candidates,model);
+ }
+ return {association,renderPanel,prepare,
+  recordRequest(p,rows){lastRequests.set(p,rows);if(project()===p&&view.open&&!view.contains(document.activeElement))renderPanel();},
+  refreshTargets(){if(!view.contains(document.activeElement)&&targetSignature!==signature(targets()))renderPanel();}
+ };
 };
 })(window);
