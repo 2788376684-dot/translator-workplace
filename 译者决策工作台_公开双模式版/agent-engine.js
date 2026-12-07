@@ -20,7 +20,8 @@ function workspaceDecisions(payload,expected){
   const issues=entry.issues.map(issue=>({level:issue.level,question:text(issue.question).slice(0,600)}));
   const question=text(entry.question).slice(0,600);
   if(entry.action==='ask'&&!issues.length)issues.push({level:'medium',question});
-  decisions.set(entry.index,{action:entry.action,translation:text(entry.translation),question,reason:text(entry.reason).slice(0,600),issues});
+  const evidenceIds=Array.isArray(entry.evidenceIds)?entry.evidenceIds.filter(id=>typeof id==='string').slice(0,12):[];
+  decisions.set(entry.index,{action:entry.action,translation:text(entry.translation),question,reason:text(entry.reason).slice(0,600),issues,evidenceIds});
  }
  return decisions;
 }

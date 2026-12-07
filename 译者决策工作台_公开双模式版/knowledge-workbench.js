@@ -475,11 +475,11 @@ root.TWKnowledgeWorkbench=function({state,project,targets,stage,persist,toast,wr
    document.dispatchEvent(new Event('th-knowledge-request-review'));
   });
  }
- async function prepare(messages,p,entries,model){
+ async function prepare(messages,p,entries,model,parallel=[]){
   const query=[...entries.map(t=>t.source),...messages.filter(m=>m.role==='user').slice(-1).map(m=>m.content)].join('\n');
-  const eligible=refs(p).filter(r=>p.knowledgeIds.includes(r.libraryId)&&!targetChanged(r,entries)&&!K.stale(r,build().chunks.get(K.key(r))));
+  const eligible=refs(p).filter(r=>p.knowledgeIds?.includes(r.libraryId)&&!targetChanged(r,entries)&&!K.stale(r,build().chunks.get(K.key(r))));
   const evidence=new Map();
-  for(const r of [...eligible,...lookup(p,query).map(x=>x.chunk)])if(!evidence.has(K.key(r)))evidence.set(K.key(r),r);
+  for(const r of [...parallel,...eligible,...lookup(p,query).map(x=>x.chunk)])if(!evidence.has(K.key(r)))evidence.set(K.key(r),r);
   const candidates=[...evidence.values()];
   return candidates.length&&reviewRequests.has(p)?chooseRequest(messages,candidates,model):K.prepareRequest(messages,candidates,model);
  }
