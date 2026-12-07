@@ -232,14 +232,14 @@ function prepareRequest(messages,evidence,model){
  return {messages:rows.length?[{role:'system',content:instruction+JSON.stringify(rows)},...messages]:messages,rows};
 }
 function augment(messages,evidence,model){return prepareRequest(messages,evidence,model).messages;}
-function auditHTML(title,entries,references){
+function auditHTML(title,entries,references,referenceHeading='采用的出处'){
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const refs=new Map();
  for(const ref of references){
   if(!refs.has(ref.targetId))refs.set(ref.targetId,[]);
   refs.get(ref.targetId).push(ref);
  }
- const section=(entry,items)=>`<section><h2>${escape(entry.label)}</h2><div class="pair"><div><h3>原文</h3><p>${escape(entry.source)||'未填写'}</p></div><div><h3>译文</h3><p>${escape(entry.translation)||'未填写'}</p></div></div>${items.length?'<h3>采用的出处</h3>'+items.map(ref=>`<details><summary>${escape(ref.source)} · ${escape(ref.locator)}${ref.needsReview?' · 需重新核查':''}</summary><p>${escape(ref.text)}</p></details>`).join(''):'<p class="muted">未采用引用</p>'}</section>`;
+ const section=(entry,items)=>`<section><h2>${escape(entry.label)}</h2><div class="pair"><div><h3>原文</h3><p>${escape(entry.source)||'未填写'}</p></div><div><h3>译文</h3><p>${escape(entry.translation)||'未填写'}</p></div></div>${items.length?'<h3>'+escape(referenceHeading)+'</h3>'+items.map(ref=>`<details><summary>${escape(ref.source)} · ${escape(ref.locator)}${ref.needsReview?' · 需重新核查':''}</summary><p>${escape(ref.text)}</p></details>`).join(''):'<p class="muted">未采用引用</p>'}</section>`;
  const sections=entries.map(entry=>{
   const items=refs.get(entry.id)||[];
   refs.delete(entry.id);

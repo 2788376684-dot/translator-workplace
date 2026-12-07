@@ -429,7 +429,8 @@ const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可
 window.thWorkspaceSession=window.thWorkspaceOpen();
 window.thWorkspaceSession.catch(()=>{});
 const start=new URLSearchParams(location.search).get('start');
-app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');
+const mode=new URLSearchParams(location.search).get('mode');
+app.src='/atelier-core.html'+(mode==='agent'?'?mode=agent':['text','ocr','video'].includes(start)?'?start='+start:'');
 })();
 </script>
 </body>

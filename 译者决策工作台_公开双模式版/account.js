@@ -43,16 +43,20 @@ async function refresh(){
  try{const me=await request('me');session(true,me.email);note('已登录。首次备份后，可以在工作台自动保存后续修改。');}
  catch{session(false);note('请登录以使用个人云端存储。');}
 }
+function afterSignIn(){
+ if(window.top===window)window.location.assign('/');
+ else window.top.location.reload();
+}
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;disable(true);
- try{const r=await request('login','POST',{email:$('email').value.trim(),password:$('password').value});$('password').value='';session(true,r.email);window.thWorkspaceGate(r.email);note('登录成功。');window.top.location.reload();}
+ try{const r=await request('login','POST',{email:$('email').value.trim(),password:$('password').value});$('password').value='';session(true,r.email);window.thWorkspaceGate(r.email);note('登录成功。');afterSignIn();}
  catch(e){note(e.message,true)}finally{disable(false)}
 });
 $('signup').onclick=async()=>{
  if(busy||!$('form').reportValidity())return;
  if(!confirm('确认用此邮箱注册 Translator Workplace 账户？'))return;
  disable(true);
- try{const r=await request('signup','POST',{email:$('email').value.trim(),password:$('password').value});$('password').value='';session(!!r.authenticated,r.email);if(r.authenticated){window.thWorkspaceGate(r.email);window.top.location.reload();}note(r.authenticated?'注册并登录成功。':r.message||'请检查邮箱完成验证。');}
+ try{const r=await request('signup','POST',{email:$('email').value.trim(),password:$('password').value});$('password').value='';session(!!r.authenticated,r.email);if(r.authenticated){window.thWorkspaceGate(r.email);afterSignIn();}note(r.authenticated?'注册并登录成功。':r.message||'请检查邮箱完成验证。');}
  catch(e){note(e.message,true)}finally{disable(false)}
 };
 $('upload').onclick=async()=>{
