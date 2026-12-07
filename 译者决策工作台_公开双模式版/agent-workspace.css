@@ -62,3 +62,4 @@ html body .sidebar #workflowModeSwitch:not([hidden]) {
 @media(max-width:650px){.project-choices{grid-template-columns:1fr}.entry-type{min-height:74px}}
 .app.project-entry .workgrid {display:block!important}
 .app.project-entry #modeTop,.app.project-entry #th-ai-state-heading {display:none!important}
+.app.project-entry .sidebar .project-control {display:flex}
