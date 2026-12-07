@@ -82,7 +82,7 @@ function show(){
   if(!d.getElementById('tw-review-loader')){
    const patch=d.createElement('script');
    patch.id='tw-review-loader';
-   patch.src='/atelier-review-enhancements.js';
+   patch.src='/atelier-review-enhancements.js?v=inline-diff';
    patch.onerror=()=>console.warn('Review enhancement unavailable; original editor remains operational.');
    d.head.appendChild(patch);
   }
@@ -281,8 +281,7 @@ const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可
 window.thWorkspaceSession=window.thWorkspaceOpen();
 window.thWorkspaceSession.catch(()=>{});
 const start=new URLSearchParams(location.search).get('start');
-const mode=new URLSearchParams(location.search).get('mode');
-app.src='/atelier-core.html'+(mode==='agent'?'?mode=agent':['text','ocr','video'].includes(start)?'?start='+start:'');
+app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');
 })();
 </script>
 </body>

@@ -40,7 +40,7 @@ body.studio-home {margin:0;background:#0c1117;color:var(--studio-ink)}
  font:inherit;font-size:12px;cursor:pointer;
 }
 .studio-motion:focus-visible{outline:2px solid #a4e9db;outline-offset:3px}
-.studio-workflows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.studio-workflows {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
 .studio-workflows a {display:grid;gap:7px;padding:16px 18px;border:1px solid #32424e;border-radius:13px;background:#141e27}
 .studio-workflows a:first-child {border-color:#507d7a;background:#18262d}
 .studio-workflows strong {font-size:clamp(16px,2vw,21px);font-weight:650}
@@ -54,7 +54,6 @@ body.studio-home {margin:0;background:#0c1117;color:var(--studio-ink)}
  .studio-hero {align-items:start;min-height:390px}
  .studio-art {inset:49% 0 6%}
  .studio-motion {top:auto;bottom:54%;right:12px}
- .studio-workflows {grid-template-columns:1fr}
 }
 @media(hover:hover) and (pointer:fine) {
  .studio-workflows a:hover {background:#20313a}

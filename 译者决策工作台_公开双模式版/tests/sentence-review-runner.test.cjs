@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'atelier-core.html'),'utf8');
-const start=html.indexOf('async function runReviewNow(){');
+const start=html.indexOf('async function runReviewNow(agent){');
 const end=html.indexOf('async function askAI(){',start);
 assert.ok(start>0&&end>start,'Review runner is present');
 function harness(failAll=false,malformedAt=0,rescueMalformed=false,options={}){

@@ -11,6 +11,7 @@ on:
       - '译者决策工作台_公开双模式版/vercel.json'
       - '译者决策工作台_公开双模式版/atelier-core.html'
       - '译者决策工作台_公开双模式版/atelier.html'
+      - '译者决策工作台_公开双模式版/atelier-review-enhancements.js'
       - '译者决策工作台_公开双模式版/subtitle-editor.html'
       - '译者决策工作台_公开双模式版/knowledge-*'
       - '译者决策工作台_公开双模式版/knowledge.css'
@@ -41,7 +42,7 @@ jobs:
           grep -q 'atelier-core.html' /tmp/atelier.html
           grep -q 'sentenceAskInput' /tmp/atelier-core.html
           grep -q '标为疑问' /tmp/atelier-core.html
-          grep -q 'tw-deletions' /tmp/atelier-review-enhancements.js
+          grep -q 'tw-card' /tmp/atelier-review-enhancements.js
           echo 'Production HTML and enhancement assets are reachable.'
       - name: Verify workflow and evidence assets on the production domain
         working-directory: 译者决策工作台_公开双模式版
@@ -52,7 +53,7 @@ jobs:
           gzip -t week8-engine.gz
           for attempt in {1..10}; do
             matches=true
-            for name in index.html atelier.html home.html atelier-core.html agent-workspace.css agent-workspace.js agent-engine.js week8-engine.gz transhelper-home.css transhelper-third-space.js transhelper-ai-progress.js transhelper-quick-actions.js transhelper-quick-actions.css workspace-modes.css transhelper-prism.css transhelper-brand.js transhelper-header-layout.js transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html account.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
+            for name in index.html atelier.html home.html atelier-core.html atelier-review-enhancements.js agent-workspace.css agent-workspace.js agent-engine.js week8-engine.gz transhelper-home.css transhelper-third-space.js transhelper-ai-progress.js transhelper-quick-actions.js transhelper-quick-actions.css workspace-modes.css transhelper-prism.css transhelper-brand.js transhelper-header-layout.js transhelper-navigation-swap.js transhelper-subtitle-simplify.js subtitle-editor.html account.html knowledge-core.js knowledge-workbench.js knowledge-file-parser.js knowledge.css; do
               if ! curl --fail --silent --show-error --max-time 8 "$BASE/$name?rev=$GITHUB_SHA" -o "/tmp/production-$name" ||
                  ! cmp --silent "$name" "/tmp/production-$name"; then
                 echo "$name does not yet match $GITHUB_SHA"
