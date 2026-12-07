@@ -20,7 +20,7 @@
   width=Math.round(bounds.width);
   height=Math.round(bounds.height);
   if(!width||!height)return;
-  const density=Math.min(devicePixelRatio||1,1.5);
+  const density=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2600000/(width*height)));
   canvas.width=Math.round(width*density);
   canvas.height=Math.round(height*density);
   ctx.setTransform(density,0,0,density,0,0);

@@ -5,7 +5,7 @@
 <meta name="description" content="Transhelper：文本、图片、字幕翻译工作台。制作者 scott。">
 <meta name="theme-color" content="#0c1117">
 <title>Transhelper</title>
-<link rel="stylesheet" href="/transhelper-home.css?v=shared-workflow">
+<link rel="stylesheet" href="/transhelper-home.css?v=third-space-key">
 </head>
 <body class="studio-home">
 <header class="studio-header">
@@ -14,22 +14,22 @@
 </header>
 <main class="studio-main">
  <section class="studio-hero" aria-labelledby="studio-title">
-  <figure class="studio-art" aria-label="原文与译文之间的第三空间">
+  <figure class="studio-art" aria-label="两束光在原文与译文之间交汇">
    <canvas id="translationLight" aria-hidden="true"></canvas>
-   <figcaption><span>原文</span><span lang="en">Third Space</span><span>译文</span></figcaption>
   </figure>
-  <button class="studio-motion" id="studioMotion" type="button" hidden>暂停光影</button>
   <div class="studio-intro">
+   <p class="studio-space" lang="en">Third Space</p>
    <h1 id="studio-title">语言之间</h1>
-   <p>原文与译文之间的第三空间。</p>
-
+   <a class="studio-entry" id="openWorkspace" href="/atelier.html">
+    <span class="studio-key" aria-hidden="true"><i></i><i></i></span>
+    <span>进入工作台</span>
+   </a>
   </div>
  </section>
- <nav class="studio-workflows" aria-label="翻译工作台">
-  <a id="openWorkspace" href="/atelier.html"><strong>进入翻译工作台</strong><span>按四阶段编辑，也可在侧栏启用 Agent。</span></a>
- </nav>
 </main>
-<footer class="studio-footer">制作者 <strong>scott</strong></footer>
+<footer class="studio-footer"><span>制作者 <strong>scott</strong></span>
+ <button class="studio-motion" id="studioMotion" type="button" hidden>暂停光影</button>
+</footer>
 <script>
 (() => {
  try {
@@ -39,6 +39,6 @@
  } catch {}
 })();
 </script>
-<script src="/transhelper-third-space.js" defer></script>
+<script src="/transhelper-third-space.js?v=fullscreen" defer></script>
 </body>
 </html>

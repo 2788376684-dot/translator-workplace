@@ -41,3 +41,11 @@ html body .sidebar #workflowModeSwitch:not([hidden]) {
 .agent-log-detail ul li {display:list-item;padding:4px 0;border:0}
 .agent-log-detail p {white-space:pre-wrap}
 .prep-excerpt {white-space:pre-wrap;overflow-wrap:anywhere}
+.prep-suggestions:not([hidden]) {margin:10px 0;padding:10px 12px;border:1px solid #d4e0e3;background:#f2f7f7;border-radius:8px}
+.prep-suggestions dl {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:0 0 10px;font-size:13px}
+.prep-suggestions dt {font-weight:650}
+.prep-suggestions dd {margin:0;overflow-wrap:anywhere}
+.prep-search-options {display:flex;flex-wrap:wrap;gap:6px}
+.prep-search-options a {white-space:normal;text-decoration:none;overflow-wrap:anywhere}
+.prep-matches > div {padding:8px 0;border-top:1px solid #d4e0e3}
+.prep-matches p {margin:0 0 6px}

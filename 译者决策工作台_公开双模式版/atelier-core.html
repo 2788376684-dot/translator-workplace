@@ -133,9 +133,9 @@
 <script src="/knowledge-core.js?v=preparation"></script>
 <script src="/knowledge-workbench.js?v=preparation"></script>
 <script src="/localization-workflow.js"></script>
-<link rel="stylesheet" href="/agent-workspace.css?v=preparation">
+<link rel="stylesheet" href="/agent-workspace.css?v=ai-options">
 <script src="/agent-engine.js?v=shared-workflow"></script>
-<script src="/translation-preparation.js"></script>
+<script src="/translation-preparation.js?v=ai-options"></script>
 <script src="/agent-workspace.js?v=decision-detail"></script>
 <script>'use strict';(()=>{
 const $=id=>document.getElementById(id),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -484,7 +484,8 @@ function renderSource(){
  $('importVideo').onclick=()=>openNewSubtitleProject(p);
  if(p.videoMode){renderVideoWorkspace(p);return;}
  $('stageContent').innerHTML=panel(locked?'原文正文 · 已锁定':'原文正文',`<div class="pane-content"><textarea class="editor-text source-cn" id="sourceEditor" spellcheck="false" ${locked?'readonly':''} style="width:100%;min-height:240px!important;max-height:70vh!important;resize:vertical" placeholder="输入或粘贴原文">${E(val)}</textarea><div class="more-tools" style="margin-top:10px;flex-wrap:wrap">${locked?'<button class="btn" id="reopenSource">重新编辑译前资料</button>':'<button class="btn primary" id="applySource">完成准备并进入初稿</button>'}</div></div>`)+'<div id="translationPrep"></div>';
- TWTranslationPrep.mount({host:$('translationPrep'),project:p,libraries:state.knowledgeLibraries||[],K:window.TWKnowledge,E,locked,persist,read:readSourceFile,toast,id});
+ TWTranslationPrep.mount({host:$('translationPrep'),project:p,libraries:state.knowledgeLibraries||[],K:window.TWKnowledge,E,locked,persist,read:readSourceFile,toast,id,
+  source:()=>($('sourceEditor')?.value||'').trim().slice(0,3000),ask:suggestPreparation});
  const editor=$('sourceEditor');
  if(locked)$('reopenSource').onclick=()=>reopenTextStage('source');
  else{
@@ -917,6 +918,12 @@ function openSettings(tab="project"){if(agentSession)return toast('请先暂停 
 function termsRender(){$('termsList').innerHTML=proj().terms.map((t,i)=>`<div class="term-item"><span><strong>${E(t.source)}</strong> → ${E(t.targets.join(' / '))}</span><button class="btn small" data-termdel="${i}">删除</button></div>`).join('')||'<span class="muted">尚未配置术语。</span>';}
 function saveSettings(){const p=proj();p.mode=document.querySelector('[name=projectMode]:checked')?.value||'default';p.title=$('projectTitle').value.trim()||'未命名项目';p.tone=$('projectTone').value;p.sourceLang=$('sourceLang').value;p.targetLang=$('targetLang').value;p.instructions=$('projectInstructions').value;state.settings.endpoint=$('apiEndpoint').value.trim();state.settings.model=$('apiModel').value.trim();apiKey=$('apiKey').value.trim();siteAccessCode=$('siteAccessCode').value.trim();persist();}
 function updateAPI(){$('apiPill').textContent=apiKey&&$('apiEndpoint').value&&$('apiModel').value?'已配置':'未配置';}
+async function suggestPreparation(messages){
+ if(busy)throw Error('已有 AI 请求正在执行，请稍后再试。');
+ busy=true;
+ try{return safeJson(await api(messages,.2,false));}
+ finally{busy=false;}
+}
 async function api(messages,temperature=.25,evidenceTargets,onEvidence){
  const p=proj(),mode=p.mode;
  if(mode==='local')throw Error('当前为本地模式；请点击左侧 AI 状态选择在线模式');
