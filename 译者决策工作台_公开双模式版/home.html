@@ -5,7 +5,7 @@
 <meta name="description" content="Transhelper：文本、图片、字幕翻译工作台。制作者 scott。">
 <meta name="theme-color" content="#0c1117">
 <title>Transhelper</title>
-<link rel="stylesheet" href="/transhelper-home.css?v=third-space-linework">
+<link rel="stylesheet" href="/transhelper-home.css?v=third-space-projects">
 </head>
 <body class="studio-home">
 <header class="studio-header">
@@ -20,22 +20,28 @@
   <div class="studio-intro">
    <p class="studio-space" lang="en">Third Space</p>
    <h1 id="studio-title">语言之间</h1>
-   <a class="studio-entry" id="openWorkspace" href="/atelier.html">
-    <span>进入工作台</span>
-    <span class="studio-key" aria-hidden="true"><i></i></span>
-   </a>
+   <nav class="studio-projects" aria-label="选择翻译项目类型">
+    <a href="/atelier.html?start=text">文本</a>
+    <a href="/atelier.html?start=ocr">图片</a>
+    <a href="/atelier.html?start=video">视频</a>
+   </nav>
   </div>
  </section>
 </main>
 <footer class="studio-footer"><span>制作者 <strong>scott</strong></span>
- <button class="studio-motion" id="studioMotion" type="button" hidden>暂停光影</button>
+ <div class="studio-utilities"><a id="openWorkspace" href="/atelier.html">已有项目</a>
+ <button class="studio-motion" id="studioMotion" type="button" hidden>暂停光影</button></div>
 </footer>
 <script>
 (() => {
  try {
   const handoff=JSON.parse(localStorage.getItem('tw-atelier-decision-handoff')||'null');
   const age=Date.now()-Date.parse(handoff?.at||'');
-  if(handoff?.source&&handoff.draft&&age>=0&&age<20*60*1000)document.getElementById('openWorkspace').href='/index.html';
+  if(handoff?.source&&handoff.draft&&age>=0&&age<20*60*1000){
+   const entry=document.getElementById('openWorkspace');
+   entry.href='/index.html?start=text';
+   entry.textContent='继续审校';
+  }
  } catch {}
 })();
 </script>
