@@ -20,15 +20,15 @@ function mock(){
  const body=element('body'),listeners={};
  const doc={body,createElement:element,getElementById:()=>null,
   addEventListener:(name,fn,capture)=>{listeners[name]=fn}};
- const requestCalls=[];
+ const requestCalls=[],timers=new Map();let nextTimer=0;
  const win={
   fetch:function(input,options){requestCalls.push({input,options});return Promise.resolve({ok:true,status:200})},
-  setTimeout:()=>0,clearTimeout:()=>{},setInterval:()=>0,clearInterval:()=>{},
+  setTimeout:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>0,clearInterval:()=>{},
   __thAiProgressInstalled:false
  };
  const context={window:win,document:doc,Promise,Date,console,MutationObserver:class{observe(){}}};
  vm.runInNewContext(script,context);
- return {nodes,body,win,requestCalls,listeners};
+ return {nodes,body,win,requestCalls,listeners,timers};
 }
 test('AI status uses an independent visual layer and preserves the original request',async()=>{
  const f=mock(),payload={model:'a',messages:[{role:'user',content:'hello'}]};
@@ -64,4 +64,21 @@ test('AI progress script loads independently and does not modify workflow storag
  assert.doesNotMatch(script,/localStorage|paramDbPut|persist\(/);
  assert.doesNotMatch(script,/\.json\(\)/,'must not consume response body');
  assert.doesNotMatch(script,/\.clone\(\)/,'must not clone response');
+});
+
+test('managed AI progress stays open between calls and collapses three seconds after task completion',async()=>{
+ const f=mock();
+ f.listeners['th-ai-task-start']({detail:'自动翻译与审校'});
+ await f.win.fetch('/api/chat');
+ const panel=f.nodes.find(node=>node.id==='th-ai-progress');
+ assert.equal(panel.dataset.phase,'checking');
+ assert.equal(f.timers.size,0);
+ await f.win.fetch('/api/chat');
+ f.listeners['th-ai-task-end']({detail:'complete'});
+ assert.equal(panel.hidden,false);
+ assert.equal(panel.dataset.phase,'success');
+ const [closing]=f.timers.values();
+ assert.equal(closing.ms,3000);
+ closing.fn();
+ assert.equal(panel.hidden,true);
 });

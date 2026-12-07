@@ -84,7 +84,7 @@
       <button id="modeTop" type="button" class="mode-banner th-sidebar-mode" aria-haspopup="dialog" aria-label="切换 AI 模式，当前为默认 AI">默认 AI</button>
       <div id="workspaceCloud"><a href="/account.html" target="_top" id="workspaceCloudLink">账户与云端</a></div>
     </div>
-    <button class="btn quiet" id="workflowModeSwitch" type="button">启用 Agent</button>
+    <button class="btn quiet" id="workflowModeSwitch" type="button">自动翻译与审校</button>
     <div class="side-label workflow-label">工作流程</div>
     <nav id="workflow" class="workflow" aria-label="翻译阶段">
       <button data-step="source" class="nav-step active"><span class="nav-num">01</span><span>译前准备</span><span class="nav-state" id="state-source">·</span></button>
@@ -115,7 +115,7 @@
 <div class="modal-section"><div class="modal-section-head"><strong>术语表</strong><small>用于 AI 提示与本地质检</small></div><div id="termsList" class="terms-list"></div><div class="term-add"><input id="termSource" placeholder="源语术语"><input id="termTarget" placeholder="目标译法，多种用 | 分隔"><button class="btn" id="termAdd">添加</button></div></div>
 </div><div class="modal-section" id="personalConfig"><div class="modal-section-head"><strong>个人 AI 连接</strong><span id="apiPill" class="pill">未配置</span></div><div class="form-grid"><label class="field wide">Chat Completions 接口地址<input id="apiEndpoint" placeholder="https://…/v1/chat/completions" spellcheck="false"></label><label class="field">模型 ID<input id="apiModel" placeholder="填写模型标识" spellcheck="false"></label><label class="field">API Key（仅本次页面会话）<input id="apiKey" type="password" autocomplete="off" placeholder="不写入存档或导出文件"></label></div><label class="field" id="accessCodeField" style="margin-bottom:10px">网站 AI 访问码（如管理员设置）<input id="siteAccessCode" type="password" autocomplete="off" placeholder="仅保存在本次页面会话"></label><div class="settings-footer"><span id="apiStatus">需使用支持浏览器跨域请求的兼容接口。</span><button class="btn" id="testApi">测试连接</button><button class="btn quiet" id="clearKey">清除密钥</button></div></div>
 </div><div class="modal-foot"><button class="btn danger-quiet" id="deleteProject">删除项目</button><button class="btn primary" id="finishSettings">完成</button></div></dialog>
-<dialog id="newDialog" class="dialog mini-dialog"><div class="modal-head"><h2>新建项目</h2><button class="icon-btn" data-close-new>×</button></div><div class="modal-body"><label class="field">名称<input id="newName" placeholder="例如：文学翻译练习"></label><div class="new-mode"><div class="input-label">项目内容类型</div><div class="mode-grid" style="grid-template-columns:1fr 1fr;margin-top:8px"><label class="mode-card"><input type="radio" name="newKind" value="localization"><strong>界面本地化</strong><small>JSON 资源、语境审校与语言包交付</small></label><label class="mode-card"><input type="radio" name="newKind" value="text" checked><strong>普通文本</strong><small>段落译前、初稿、二稿、终稿</small></label><label class="mode-card"><input type="radio" name="newKind" value="parameter"><strong>设备参数表</strong><small>图片 OCR、逐格翻译、型号与注释核查</small></label></div></div><div id="knowledgeNewLinks" class="knowledge-association" hidden></div><div class="new-mode"><div class="input-label">选择工作模式</div><div class="mode-grid"><label class="mode-card"><input type="radio" name="newMode" value="local"><strong>本地</strong><small>人工编辑</small></label><label class="mode-card"><input type="radio" name="newMode" value="default" checked><strong>默认 AI</strong><small>使用平台服务</small></label><label class="mode-card"><input type="radio" name="newMode" value="personal"><strong>个人 AI</strong><small>自行配置接口</small></label></div></div></div><div class="modal-foot"><button class="btn" data-close-new>取消</button><button class="btn primary" id="createProject">创建项目</button></div></dialog>
+<dialog id="newDialog" class="dialog mini-dialog"><div class="modal-head"><h2>新建项目</h2><button class="icon-btn" data-close-new>×</button></div><div class="modal-body"><label class="field">名称<input id="newName" placeholder="例如：文学翻译练习"></label><div class="new-mode"><div class="input-label">项目内容类型</div><div class="mode-grid" style="grid-template-columns:1fr 1fr;margin-top:8px"><label class="mode-card"><input type="radio" name="newKind" value="localization"><strong>界面本地化</strong><small>JSON 资源、语境审校与语言包交付</small></label><label class="mode-card"><input type="radio" name="newKind" value="text" checked><strong>普通文本</strong><small>段落译前、初稿、二稿、终稿</small></label><label class="mode-card"><input type="radio" name="newKind" value="parameter"><strong>设备参数表</strong><small>图片 OCR、逐格翻译、型号与注释核查</small></label><label class="mode-card"><input type="radio" name="newKind" value="video"><strong>视频字幕</strong><small>音视频、SRT 或 VTT</small></label></div></div><div id="knowledgeNewLinks" class="knowledge-association" hidden></div><div class="new-mode"><div class="input-label">选择工作模式</div><div class="mode-grid"><label class="mode-card"><input type="radio" name="newMode" value="local"><strong>本地</strong><small>人工编辑</small></label><label class="mode-card"><input type="radio" name="newMode" value="default" checked><strong>默认 AI</strong><small>使用平台服务</small></label><label class="mode-card"><input type="radio" name="newMode" value="personal"><strong>个人 AI</strong><small>自行配置接口</small></label></div></div></div><div class="modal-foot"><button class="btn" data-close-new>取消</button><button class="btn primary" id="createProject">创建项目</button></div></dialog>
 <dialog class="dialog knowledge-dialog" id="knowledgeManager">
 <div class="modal-head"><h2>知识库</h2><form method="dialog"><button class="icon-btn" aria-label="关闭知识库">×</button></form></div>
 <div class="modal-body"><div id="knowledgeManagerBody"></div><p id="knowledgeManagerStatus" role="status"></p></div>
@@ -133,9 +133,9 @@
 <script src="/knowledge-core.js?v=preparation"></script>
 <script src="/knowledge-workbench.js?v=preparation"></script>
 <script src="/localization-workflow.js"></script>
-<link rel="stylesheet" href="/agent-workspace.css?v=ai-options">
+<link rel="stylesheet" href="/agent-workspace.css?v=project-entry">
 <script src="/agent-engine.js?v=shared-workflow"></script>
-<script src="/translation-preparation.js?v=ai-options"></script>
+<script src="/translation-preparation.js?v=direct-sources"></script>
 <script src="/agent-workspace.js?v=decision-detail"></script>
 <script>'use strict';(()=>{
 const $=id=>document.getElementById(id),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,6 +174,7 @@ function workspaceSnapshot(data){
  return {...data,projects,active:selected?.id||fallback?.id||'',seg:selected?data.seg:fallback?.segments?.[0]?.id||'',step:selected?data.step:'source'};
 }
 function selectProject(p,resume=false){
+ projectEntry=false;
  const previous=resume?p.lastViewed:null;
  state.active=p.id;
  state.seg=p.segments.find(s=>s.id===previous?.seg)?.id||p.segments[0].id;
@@ -183,13 +184,15 @@ function selectProject(p,resume=false){
 let projectPickerSignature;
 function refreshProjectPicker(){
  const p=proj(),picker=$('projectSelect');
- const options=state.projects.filter(x=>x===p||shouldSaveProject(x)).map(x=>[x.id,x.title]);
+ const options=state.projects.filter(x=>!projectEntry&&x===p||shouldSaveProject(x)).map(x=>[x.id,x.title]);
+ if(projectEntry)options.unshift(['','打开已有项目']);
  const signature=JSON.stringify(options);
  if(signature!==projectPickerSignature){
   picker.innerHTML=options.map(([id,title])=>`<option value="${E(id)}">${E(title)}</option>`).join('');
   projectPickerSignature=signature;
  }
- if(picker.value!==p.id)picker.value=p.id;
+ const value=projectEntry?'':p.id;
+ if(picker.value!==value)picker.value=value;
 }
 function checkLegacyOCR(){
  for(const p of state.projects){
@@ -243,7 +246,8 @@ function persist(){const p=proj();if(p&&p.id===state.active)p.lastViewed={step:s
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3800);}
 function status(s){return s.final.trim()?(finalIsConfirmed(s)?'终稿':'待确认'):s.revision.trim()?'二稿':s.draft.trim()?'初稿':s.source.trim()?'原文':'空白';}
 const steps={source:['译前准备','原文','导入原文，确认任务书和可用的平行文本。'],draft:['初稿生成','初稿','AI 生成后自动锁定，也可粘贴译文后锁定。'],revision:['二稿修改','二稿','逐句核对修改，再确认二稿。'],final:['终稿确认','终稿','检查译文和引用，确认后导出。']};
-let agentSession;
+let agentSession,projectEntry=false;
+const entryMediaProjects=new Set();
 const isTextProject=p=>p.kind==='text'&&!p.videoMode&&!p.localization;
 function drawAgentLog(p){
  window.TWAgentWorkspace?.renderLog($('agentExecution'),p,agentSession?.project===p,E);
@@ -253,16 +257,17 @@ function toggleAgent(){
  if(agentSession?.project===p){agentSession.stop=true;$('workflowModeSwitch').textContent='正在暂停 Agent';return;}
  if(busy)return toast('请等待当前 AI 请求结束。');
  if(p.mode==='local')return toast('请先选择在线 AI。');
- if(!sourceIsLocked(p)&&!commitTextSource(p,sourceBuffers[p.id]??documentText(p)))return;
+ if(!sourceIsLocked(p)&&!applyDocumentSource(sourceBuffers[p.id]??documentText(p),true))return toast('请先导入或粘贴原文。');
  void runWorkspaceAgent(p);
 }
 async function runWorkspaceAgent(p){
  if(p.mode==='local')return toast('请先选择在线 AI。');
  if(!p.segments.some(s=>s.source.trim()))return toast('请先导入原文。');
- if(p.segments.every(s=>!s.source.trim()||s.revision||s.final))return go('final');
+ if(sourceIsLocked(p)&&p.segments.every(s=>!s.source.trim()||s.revision||s.final))return go('final');
  const job=p.agentWork={state:'running',log:p.agentWork?.log||[]};
  const session=agentSession={project:p,stop:false};
  busy=true;
+ document.dispatchEvent(new CustomEvent('th-ai-task-start',{detail:'自动翻译与审校'}));
  $('agentExecution').open=true;
  let segment,number;
  const log=(message,details)=>{
@@ -289,6 +294,26 @@ async function runWorkspaceAgent(p){
  };
  try{
   ensureDraftDirection(p.segments.find(s=>s.source.trim()).source);
+  if(!sourceIsLocked(p)){
+   state.step='source';draw();
+   const checkpoint=message=>{
+    if(session.stop||proj()!==p)throw Object.assign(Error('Agent 已暂停，可继续执行。'),{code:'AGENT_STOPPED'});
+    if(message)log(message);else persist();
+   };
+   log('正在自动准备任务书和平行文本');
+   await TWTranslationPrep.autoPrepare({
+    project:p,excerpt:documentText(p).slice(0,3000),libraries:state.knowledgeLibraries||[],
+    K:window.TWKnowledge,ask:async messages=>{
+     checkpoint();
+     return safeJson(await api(messages,.2,false));
+    },checkpoint
+   });
+   const error=TWTranslationPrep.ready(p,state.knowledgeLibraries||[],window.TWKnowledge);
+   if(error)throw Error(error);
+   p.sourceLocked=true;
+   persist();
+  }
+
   log('开始执行当前文本项目');
   for(const [i,s] of p.segments.entries()){
    if(session.stop)throw Object.assign(Error('Agent 已暂停，可继续执行。'),{code:'AGENT_STOPPED'});
@@ -373,19 +398,21 @@ async function runWorkspaceAgent(p){
   log(error.message);toast(error.message);
  }finally{
   agentSession=null;busy=false;
+  document.dispatchEvent(new CustomEvent('th-ai-task-end',{detail:job.state}));
   persist();draw();
  }
 }
 function drawProjectChrome(p){
  const app=document.querySelector('.app');
- app.classList.toggle('text-workspace',isTextProject(p));
+ app.classList.toggle('text-workspace',!projectEntry&&isTextProject(p));
+ app.classList.toggle('project-entry',projectEntry);
  const agentButton=$('workflowModeSwitch');
- agentButton.hidden=!isTextProject(p);
- agentButton.textContent=agentSession?.project===p?(agentSession.stop?'正在暂停 Agent':'当前请求后暂停 Agent'):p.agentWork?.state==='paused'||p.agentWork?.state==='failed'||p.agentWork?.state==='running'?'继续 Agent':'启用 Agent';
+ agentButton.hidden=projectEntry||!isTextProject(p);
+ agentButton.textContent=agentSession?.project===p?(agentSession.stop?'正在暂停 Agent':'当前请求后暂停 Agent'):p.agentWork?.state==='paused'||p.agentWork?.state==='failed'||p.agentWork?.state==='running'?'继续自动翻译':'自动翻译与审校';
  drawAgentLog(p);
- $('videoBack').hidden=!p.videoMode;
+ $('videoBack').hidden=projectEntry||!p.videoMode;
  const localNav=$('specialWorkflow');
- const labels=p.videoMode?null:p.kind==='parameter'?['图片识别','参数翻译','参数核对','交付导出']:p.localization?['资源导入','资源翻译','语境校对','语言包导出']:null;
+ const labels=projectEntry||p.videoMode?null:p.kind==='parameter'?['图片识别','参数翻译','参数核对','交付导出']:p.localization?['资源导入','资源翻译','语境校对','语言包导出']:null;
  localNav.hidden=!labels;
  localNav.replaceChildren();
  if(labels)Object.keys(steps).forEach((step,index)=>{
@@ -399,7 +426,7 @@ function drawProjectChrome(p){
  });
 
 }
-function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.app').classList.toggle('video-source',!!proj().videoMode&&proj().kind!=='parameter'&&!proj().localization);$('addSegment').hidden=!!proj().localization;$('removeSegment').hidden=!!proj().localization;let p=proj(),s=seg();drawProjectChrome(p);document.querySelector('.app').classList.toggle('parameter-view',p.kind==='parameter');refreshProjectPicker();$('crumbProject').textContent=p.title;$('crumbStep').textContent=steps[state.step][1];$('stageCaption').textContent=p.videoMode?'视频字幕':$('specialWorkflow').children[Object.keys(steps).indexOf(state.step)]?.textContent||steps[state.step][0];$('stageSub').textContent=steps[state.step][2];$('modeTop').textContent={local:'离线模式',default:'默认 AI',personal:'自主 AI'}[p.mode]||'● 本地';$('overallProgress').textContent=p.videoMode?`${['source','draft','revision','final'].filter(key=>videoStepDone(p,key)).length} / 4 阶段确认`:p.kind==='parameter'?`${p.segments.filter(t=>t.final.trim()).length} / 1 张表完成`:`${p.segments.filter(finalIsConfirmed).length} / ${p.segments.length} 段完成`;
+function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.app').classList.toggle('video-source',!projectEntry&&!!proj().videoMode&&proj().kind!=='parameter'&&!proj().localization);$('addSegment').hidden=!!proj().localization;$('removeSegment').hidden=!!proj().localization;let p=proj(),s=seg();drawProjectChrome(p);document.querySelector('.app').classList.toggle('parameter-view',!projectEntry&&p.kind==='parameter');refreshProjectPicker();$('crumbProject').textContent=p.title;$('crumbStep').textContent=steps[state.step][1];$('stageCaption').textContent=p.videoMode?'视频字幕':$('specialWorkflow').children[Object.keys(steps).indexOf(state.step)]?.textContent||steps[state.step][0];$('stageSub').textContent=steps[state.step][2];$('modeTop').textContent={local:'离线模式',default:'默认 AI',personal:'自主 AI'}[p.mode]||'● 本地';$('overallProgress').textContent=p.videoMode?`${['source','draft','revision','final'].filter(key=>videoStepDone(p,key)).length} / 4 阶段确认`:p.kind==='parameter'?`${p.segments.filter(t=>t.final.trim()).length} / 1 张表完成`:`${p.segments.filter(finalIsConfirmed).length} / ${p.segments.length} 段完成`;
  document.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('active',b.dataset.step===state.step));for(const key of ['source','draft','revision','final']){let num={source:'source',draft:'draft',revision:'revision',final:'final'}[key];$('state-'+key).textContent= p.videoMode?(videoStepDone(p,key)?'✓':'·'):key==='source'?(isTextProject(p)?sourceIsLocked(p):p.segments.some(x=>x.source.trim()))?'✓':'·': key==='draft'?p.segments.some(x=>x.draft.trim())?'✓':'·':key==='revision'?p.segments.some(x=>x.revision.trim())?'✓':'·':p.segments.some(finalIsConfirmed)?'✓':'·';$('state-'+key).classList.toggle('done',$('state-'+key).textContent==='✓');}
  $('segmentCount').textContent=p.kind==='parameter'?'1 张参数表':p.segments.length+' 段';$('segmentList').innerHTML=p.segments.map((x,i)=>`<button class="segment-item ${x.id===s.id?'active':''}" data-sid="${E(x.id)}"><strong><span>段落 ${String(i+1).padStart(2,'0')}</span><span>${E(status(x))}</span></strong><small>${E(x.source.slice(0,80)||'输入原文…')}</small></button>`).join('');$('addSegment').disabled=busy||isTextProject(p)&&sourceIsLocked(p);
  $('removeSegment').disabled=$('addSegment').disabled||p.segments.length===1;
@@ -408,8 +435,34 @@ function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.a
  $('stageContent').inert=agentSession?.project===p;
  $('stageActions').inert=agentSession?.project===p;
  knowledge?.renderPanel();
+ if(projectEntry){renderProjectEntry();return;}
  if(p.videoMode){renderVideoStage(p);return;}if(p.localization&&window.TWLocalization){window.TWLocalization({p,s,step:state.step,$,E,newSeg,draw,persist,toast,api,withBusy,download,saveJSON,go,time,isCurrent:()=>proj()===p&&seg()===s});return;}if(state.step==='source')renderSource();else if(state.step==='draft')renderDraft();else if(state.step==='revision')renderRevision();else renderFinal();installStageAI();fitTextareas();}
 async function go(step){if(agentSession)return toast('请先暂停 Agent。');if(step!=='source'&&isTextProject(proj())&&!sourceIsLocked(proj()))return toast('请在译前准备页完成并锁定资料。');if(proj().kind==='parameter'&&state.step==='source'&&step!=='source'&&$('paramFrame')){const ok=await paramCapture(true);if(!ok)return;}state.step=step;$('stageAI').hidden=true;draw();persist();}
+function renderProjectEntry(){
+ $('stageCaption').textContent='开始翻译项目';
+ $('stageSub').textContent='';
+ action('');
+ $('knowledgeEvidence').hidden=true;
+ $('agentExecution').hidden=true;
+ $('stageContent').innerHTML=`<section class="project-choices" aria-label="项目类型">
+  <button class="entry-type" type="button" data-entry-kind="text"><strong>文本</strong><span>TXT、Word 或粘贴原文</span></button>
+  <button class="entry-type" type="button" data-entry-kind="parameter"><strong>图片</strong><span>图片 OCR 与参数表翻译</span></button>
+  <button class="entry-type" type="button" data-entry-kind="video"><strong>视频</strong><span>音视频、SRT 或 VTT</span></button>
+  </section><div class="more-tools"><button class="btn quiet" id="entryRestore">导入项目备份</button><button class="btn quiet" id="entryMore">更多项目类型与设置</button></div>`;
+ $('stageContent').querySelectorAll('[data-entry-kind]').forEach(button=>button.onclick=()=>{
+  const kind=button.dataset.entryKind,origin=proj();
+  projectEntry=false;
+  if(kind==='video'){entryMediaProjects.add(openNewSubtitleProject(origin).id);return;}
+  if(kind==='parameter'&&isTextProject(origin))lastTextProjectId=origin.id;
+  const candidate=state.projects.find(p=>p.kind===kind&&!p.videoMode&&!p.localization&&!shouldSaveProject(p));
+  const p=candidate||newProj(kind==='parameter'?'未命名参数表':'未命名项目',kind);
+  if(!candidate)state.projects.push(p);
+  if(kind==='parameter')entryMediaProjects.add(p.id);
+  selectProject(p,true);
+ });
+ $('entryRestore').onclick=uploadBackup;
+ $('entryMore').onclick=()=>$('newProject').click();
+}
 function action(html){$('stageActions').innerHTML=html;}
 function panel(title,content,meta='',footer=''){return `<section class="pane"><header class="pane-top"><strong>${title}</strong><span class="meta">${meta}</span></header>${content}${footer?`<footer class="pane-actions">${footer}</footer>`:''}</section>`;}
 function sourcePane(s){return panel('原文',`<div class="readbox ${s.source?'':'empty'}">${E(s.source||'尚未输入原文')}</div>`,`${s.source.length} 字符`);}
@@ -531,6 +584,7 @@ function renderVideoWorkspace(p){
    ||state.projects.find(x=>!x.videoMode&&x.kind==='text')||newProj();
   if(!state.projects.includes(origin))state.projects.push(origin);
   selectProject(origin,true);
+  if(entryMediaProjects.has(p.id)){projectEntry=true;draw();}
  };
 
  $('importText').onclick=()=>{back.click();state.step='source';draw();chooseFile();};
@@ -548,6 +602,7 @@ function renderVideoWorkspace(p){
  return entry;
 }
 function openNewSubtitleProject(origin, title='字幕项目'){
+ projectEntry=false;
  const originId=origin.videoOriginProjectId||origin.id;
  const pending=state.projects.find(p=>p.videoMode&&p.standaloneVideo&&p.videoOriginProjectId===originId&&!shouldSaveProject(p));
  if(pending){selectProject(pending);return pending;}
@@ -887,7 +942,7 @@ function showExport(){if(proj().kind==='parameter')return showParamExport();cons
 function exportFile(format){if(proj().kind==='parameter')return paramExport(format);const p=proj();if(format!=='json'&&!canDeliver(p))return;const incomplete=p.segments.some(s=>!s.final.trim());if(incomplete&&!confirm('部分段落未完成。导出文件将包含“[待完成]”，确定继续？'))return;const content=p.segments.map(s=>s.final||'[待完成]').join('\n\n'),filename=(p.title||'translation').replace(/[\\/:*?"<>|]/g,'_').slice(0,60);if(format==='json')return saveJSON();if(format==='docx')return exportDocx(filename,content,p.title);if(format==='txt')return download(filename+'.txt',content,'text/plain;charset=utf-8');if(format==='csv')return download(filename+'.csv','\ufeff'+[['段落','原文','初稿','二稿','终稿'],...p.segments.map((s,i)=>[i+1,s.source,s.draft,s.revision,s.final])].map(a=>a.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');if(format==='html')return download(filename+'.html',`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${E(p.title)}</title><style>body{max-width:780px;margin:65px auto;padding:0 25px;color:#20242b;font:17px/1.9 Georgia,"Times New Roman",serif}h1{font:600 25px -apple-system,sans-serif;margin-bottom:38px}p{white-space:pre-wrap;margin:0 0 20px}@media print{body{margin:0}}</style><h1>${E(p.title)}</h1>${p.segments.map(s=>`<p>${E(s.final||'[待完成]')}</p>`).join('')}</html>`,'text/html');}
 async function saveJSON(){if(proj().kind==='parameter'&&$('paramFrame')){if(!await paramCapture(false))return;}if(!shouldSaveProject(proj()))return toast('导入内容后即可备份项目');const o={format:'TranslatorWorkplaceProject',version:4,project:proj()};if(proj().kind==='parameter'){try{o.parameterEngine=await paramDbGet(proj().id);}catch(e){toast('参数 OCR 原件未能读取：'+e.message);return;}if(!o.parameterEngine)toast('当前无 OCR 原件快照，备份仅含文字与版本记录');}download((proj().title||'translation')+'_project.json',JSON.stringify(o),'application/json');toast('项目备份已导出');}
 function download(name,content,mime='application/octet-stream'){const b=content instanceof Uint8Array?new Blob([content],{type:mime}):new Blob([content],{type:mime});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2500);}
-async function importJSON(raw){let obj=JSON.parse(raw),p;if(obj?.format==='TranslatorWorkplaceProject'&&obj.version===4)p=obj.project;else if(obj?.version===4&&Array.isArray(obj.projects)){if(!confirm('导入完整工作台会覆盖当前所有项目，确定继续？'))return;if(!Object.hasOwn(obj,'knowledgeLibraries')&&state.knowledgeLibraries)obj.knowledgeLibraries=state.knowledgeLibraries;state=obj;normalizeState();checkLegacyOCR();persist();draw();return;}else throw Error('不支持的备份格式');const oldId=p.id;p.id=id();if(p.kind==='parameter'&&Array.isArray(p.knowledgeRefs))p.knowledgeRefs=p.knowledgeRefs.map(r=>r.targetId===oldId?{...r,targetId:p.id}:r);if(p.kind==='parameter'&&obj.parameterEngine){const snapshot=ocrWithImages(obj.parameterEngine);if(snapshot){await paramDbPut(p.id,snapshot);p.hasParameterSource=true;}}p.title=(p.title||'导入项目')+'（导入）';state.projects.push(p);state.active=p.id;state.seg=p.segments[0].id;state.step='source';normalizeState();persist();draw();}
+async function importJSON(raw){let obj=JSON.parse(raw),p;if(obj?.format==='TranslatorWorkplaceProject'&&obj.version===4)p=obj.project;else if(obj?.version===4&&Array.isArray(obj.projects)){if(!confirm('导入完整工作台会覆盖当前所有项目，确定继续？'))return;if(!Object.hasOwn(obj,'knowledgeLibraries')&&state.knowledgeLibraries)obj.knowledgeLibraries=state.knowledgeLibraries;state=obj;projectEntry=false;normalizeState();checkLegacyOCR();persist();draw();return;}else throw Error('不支持的备份格式');const oldId=p.id;p.id=id();if(p.kind==='parameter'&&Array.isArray(p.knowledgeRefs))p.knowledgeRefs=p.knowledgeRefs.map(r=>r.targetId===oldId?{...r,targetId:p.id}:r);if(p.kind==='parameter'&&obj.parameterEngine){const snapshot=ocrWithImages(obj.parameterEngine);if(snapshot){await paramDbPut(p.id,snapshot);p.hasParameterSource=true;}}p.title=(p.title||'导入项目')+'（导入）';state.projects.push(p);projectEntry=false;state.active=p.id;state.seg=p.segments[0].id;state.step='source';normalizeState();persist();draw();}
 async function readSourceFile(file){
  if(file.size>12*1024*1024)throw Error('文件超过 12MB');
  return /\.docx$/i.test(file.name)?docxToText(file):file.text();
@@ -914,15 +969,22 @@ function uploadBackup(){if(agentSession)return toast('请先暂停 Agent。');le
 function handoffDecision(){const p=proj(),s=seg();const source=(s.source||'').trim(),draft=(s.revision||s.draft||s.draftInput||'').trim();if(!source||!draft){toast('请先填写原文与初稿或二稿，再进入决策审校');return;}const payload={version:1,at:new Date().toISOString(),title:p.title,source,draft,purpose:p.tone||'',rules:p.instructions||'',direction:p.sourceLang==='中文'?'zh-en':p.sourceLang==='英语'?'en-zh':'auto'};try{localStorage.setItem('tw-atelier-decision-handoff',JSON.stringify(payload));}catch(e){toast('浏览器存储不足，请先导出项目备份');return;}window.open('./','_blank','noopener');toast('已发送到决策审校；请在新窗口点击「接收 Atelier 材料」');}
 function switchSettingsTab(tab){const ai=tab==='ai';$('settingsTitle').textContent=ai?'AI 设置':'项目设置';$('settingsSub').textContent=ai?'工作模式、接口与访问权限':'项目语言、文体、要求与术语';$('settingsProjectSection').hidden=ai;$('settingsModeSection').hidden=!ai;$('personalConfig').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='personal';$('accessCodeField').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='default';}
 
-function openSettings(tab="project"){if(agentSession)return toast('请先暂停 Agent 再修改设置。');const p=proj();$('projectKindHint').textContent=p.videoMode?'项目内容类型：视频字幕':p.localization?'项目内容类型：界面本地化 · 按资源键与语境审校':p.kind==='parameter'?'项目内容类型：设备参数表 · OCR 原图和网格保留在本地工程中':'项目内容类型：普通文本 · 按段落管理翻译版本';document.querySelectorAll('[name=projectMode]').forEach(r=>r.checked=r.value===p.mode);updateModeUI();$('projectTitle').value=p.title;$('projectTone').value=p.tone;$('sourceLang').value=p.sourceLang;$('targetLang').value=p.targetLang;$('projectInstructions').value=p.instructions;$('apiEndpoint').value=state.settings.endpoint||'';$('apiModel').value=state.settings.model||'';$('apiKey').value=apiKey;termsRender();updateAPI();$('siteAccessCode').value=siteAccessCode;knowledge?.association($('knowledgeProjectLinks'),p);switchSettingsTab(tab);$('settingsDialog').showModal();}
+function openSettings(tab="project"){if(projectEntry&&tab==='project')return $('newProject').click();if(agentSession)return toast('请先暂停 Agent 再修改设置。');const p=proj();$('projectKindHint').textContent=p.videoMode?'项目内容类型：视频字幕':p.localization?'项目内容类型：界面本地化 · 按资源键与语境审校':p.kind==='parameter'?'项目内容类型：设备参数表 · OCR 原图和网格保留在本地工程中':'项目内容类型：普通文本 · 按段落管理翻译版本';document.querySelectorAll('[name=projectMode]').forEach(r=>r.checked=r.value===p.mode);updateModeUI();$('projectTitle').value=p.title;$('projectTone').value=p.tone;$('sourceLang').value=p.sourceLang;$('targetLang').value=p.targetLang;$('projectInstructions').value=p.instructions;$('apiEndpoint').value=state.settings.endpoint||'';$('apiModel').value=state.settings.model||'';$('apiKey').value=apiKey;termsRender();updateAPI();$('siteAccessCode').value=siteAccessCode;knowledge?.association($('knowledgeProjectLinks'),p);switchSettingsTab(tab);$('settingsDialog').showModal();}
 function termsRender(){$('termsList').innerHTML=proj().terms.map((t,i)=>`<div class="term-item"><span><strong>${E(t.source)}</strong> → ${E(t.targets.join(' / '))}</span><button class="btn small" data-termdel="${i}">删除</button></div>`).join('')||'<span class="muted">尚未配置术语。</span>';}
 function saveSettings(){const p=proj();p.mode=document.querySelector('[name=projectMode]:checked')?.value||'default';p.title=$('projectTitle').value.trim()||'未命名项目';p.tone=$('projectTone').value;p.sourceLang=$('sourceLang').value;p.targetLang=$('targetLang').value;p.instructions=$('projectInstructions').value;state.settings.endpoint=$('apiEndpoint').value.trim();state.settings.model=$('apiModel').value.trim();apiKey=$('apiKey').value.trim();siteAccessCode=$('siteAccessCode').value.trim();persist();}
 function updateAPI(){$('apiPill').textContent=apiKey&&$('apiEndpoint').value&&$('apiModel').value?'已配置':'未配置';}
-async function suggestPreparation(messages){
+async function suggestPreparation(messages,showResult){
  if(busy)throw Error('已有 AI 请求正在执行，请稍后再试。');
  busy=true;
- try{return safeJson(await api(messages,.2,false));}
- finally{busy=false;}
+ document.dispatchEvent(new CustomEvent('th-ai-task-start',{detail:'AI 译前准备'}));
+ let result='failed';
+ try{
+  const data=safeJson(await api(messages,.2,false));
+  await showResult(data);
+  result='complete';
+ }finally{
+  busy=false;document.dispatchEvent(new CustomEvent('th-ai-task-end',{detail:result}));
+ }
 }
 async function api(messages,temperature=.25,evidenceTargets,onEvidence){
  const p=proj(),mode=p.mode;
@@ -940,7 +1002,7 @@ async function api(messages,temperature=.25,evidenceTargets,onEvidence){
  }
  const record=()=>{if(plan)knowledge.recordRequest(p,plan.rows);onEvidence?.(plan?.rows||[],model);};
  if(mode==='default'){if(location.protocol==='file:')throw Error('默认 AI 需要通过已部署的网站访问；本地打开 HTML 请使用离线或个人 AI 模式');const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),50000);try{record();const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',...(siteAccessCode?{'x-workspace-access':siteAccessCode}:{})},body:JSON.stringify({model,messages}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error(typeof data.error==='string'?data.error:'AI 服务暂时不可用（HTTP '+res.status+'）');if(typeof data.content!=='string'||!data.content.trim())throw Error('模型没有返回文本');return data.content.trim();}catch(e){if(e.name==='AbortError')throw Error('Agnes 请求超时');throw e;}finally{clearTimeout(tm);}}if(!apiKey||!state.settings.endpoint||!state.settings.model){openSettings();throw Error('请先在项目设置中填写接口地址、模型和 API Key。')}let url;try{url=new URL(state.settings.endpoint);if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))throw Error();}catch{throw Error('接口地址必须为 HTTPS（localhost 代理例外）');}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{record();let res=await fetch(url.href,{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({model,messages,temperature}),signal:ac.signal});const data=await res.json();if(!res.ok)throw Error((data.error?.message||data.message||'HTTP '+res.status).slice(0,250));const value=data.choices?.[0]?.message?.content;const result=Array.isArray(value)?value.map(v=>v.text||'').join(''):value;if(!String(result||'').trim())throw Error('接口未返回文本');return result.trim();}catch(e){if(e.name==='AbortError')throw Error('请求超时');if(e instanceof TypeError)throw Error('网络或 CORS 失败：服务商可能不允许本地 HTML 直连');throw e;}finally{clearTimeout(tm);}}
-async function withBusy(action,task){if(busy)return toast('已有 AI 请求正在执行');busy=true;document.querySelectorAll('button').forEach(b=>{if(b.id==='runDraft'||b.id==='runReview'||b.id==='askAI'||b.id==='testApi')b.disabled=true});try{await task()}catch(e){toast(e.code==='KNOWLEDGE_REQUEST_CANCELLED'?e.message:action+'失败：'+e.message)}finally{busy=false;document.querySelectorAll('button').forEach(b=>{if(['runDraft','runReview','askAI','testApi'].includes(b.id))b.disabled=false});}}
+async function withBusy(action,task){if(busy)return toast('已有 AI 请求正在执行');busy=true;let outcome='complete';document.dispatchEvent(new CustomEvent('th-ai-task-start',{detail:action}));document.querySelectorAll('button').forEach(b=>{if(b.id==='runDraft'||b.id==='runReview'||b.id==='askAI'||b.id==='testApi')b.disabled=true});try{await task()}catch(e){outcome='failed';toast(e.code==='KNOWLEDGE_REQUEST_CANCELLED'?e.message:action+'失败：'+e.message)}finally{busy=false;document.dispatchEvent(new CustomEvent('th-ai-task-end',{detail:outcome}));document.querySelectorAll('button').forEach(b=>{if(['runDraft','runReview','askAI','testApi'].includes(b.id))b.disabled=false});}}
 function ensureDraftDirection(source){
  const p=proj(),han=(source.match(/[\u3400-\u9fff]/g)||[]).length,latin=(source.match(/[A-Za-z]/g)||[]).length;
  if(latin>=8&&latin>han*4&&p.sourceLang==='中文'&&p.targetLang==='英语'){
@@ -1062,7 +1124,7 @@ function fitTextareas(){document.querySelectorAll('#stageContent textarea').forE
 function installStageAI(){let old=document.getElementById('openStageAI');if(old)old.remove();if(proj().mode==='local')return;let area=$('stageActions'),b=document.createElement('button');b.type='button';b.className='btn toolbar-ai';b.id='openStageAI';b.textContent='✧ 向 AI 提问';b.onclick=()=>{const pane=$('stageAI');pane.hidden=false;$('stageAITitle').textContent='AI 助手 · '+steps[state.step][1];renderStageChat();$('stageAIInput').focus();};area.prepend(b);}
 function renderStageChat(){let s=seg();$('stageAIChat').innerHTML=(s.chat||[]).filter(m=>!m.stage||m.stage===state.step).map(m=>`<div class="chat-item ${m.role==='user'?'user':''}"><span>${m.role==='user'?'我':'AI'}</span>${E(m.text)}</div>`).join('')||'<div class="muted">可围绕当前阶段提问。AI 不会自动覆盖任何版本。</div>';$('stageAIChat').scrollTop=$('stageAIChat').scrollHeight;}
 async function sendStageQuestion(){let s=seg(),q=$('stageAIInput').value.trim(),stage=state.step;if(!q)return toast('请先输入问题');if(proj().mode==='local')return toast('本地模式不连接 AI');let pid=proj().id,sid=s.id;let hist=s.chat.filter(m=>m.stage===stage).slice(-10).map(m=>({role:m.role,content:m.text}));s.chat.push({role:'user',stage,text:q});$('stageAIInput').value='';renderStageChat();persist();await withBusy('AI 提问',async()=>{let answer=await api([{role:'system',content:`你是专业译者的协作助手。当前阶段：${steps[stage][1]}。回答疑问，勿擅自改写或锁定用户版本。\n${baseContext(s)}\n初稿：${s.draft||s.draftInput}\n二稿：${s.revision||s.revInput}\n终稿：${s.final}`},...hist,{role:'user',content:q}],.3);if(proj().id!==pid||seg().id!==sid)return;s.chat.push({role:'assistant',stage,text:answer});persist();renderStageChat();});}
-function bind(){$('workflowModeSwitch').onclick=toggleAgent;$('modeTop').onclick=$('openAISettings').onclick=()=>openSettings('ai');document.querySelectorAll('[name=projectMode]').forEach(r=>r.addEventListener('change',updateModeUI));$('closeStageAI').onclick=()=>$('stageAI').hidden=true;$('sendStageAI').onclick=sendStageQuestion;document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(b.dataset.step));$('projectSelect').onchange=async e=>{const next=state.projects.find(p=>p.id===e.target.value);if(!next)return;if(agentSession){refreshProjectPicker();return;}if(proj().kind==='parameter'&&$('paramFrame'))await paramCapture(false);selectProject(next,true)};$('quickOCR').onclick=()=>{if(agentSession)return;if(proj().kind==='parameter'){state.step='source';draw();toast('当前已在图片 OCR 项目，可点击右侧「退出 OCR」返回');return;}lastTextProjectId=proj().id;const pending=state.projects.find(p=>p.kind==='parameter'&&!shouldSaveProject(p));if(pending){selectProject(pending);return;}const p=newProj('未命名参数表','parameter');if(proj().knowledgeIds?.length)p.knowledgeIds=proj().knowledgeIds.slice();state.projects.push(p);state.active=p.id;state.seg=p.segments[0].id;state.step='source';persist();draw();toast('已进入图片 OCR：上传参数图片，再点击运行本地 OCR');};$('newProject').onclick=()=>{if(agentSession)return;newKnowledgeLinks={};document.querySelector('[name=newMode][value=default]').checked=true;knowledge?.association($('knowledgeNewLinks'),newKnowledgeLinks);$('newName').value='';document.querySelector('[name=newKind][value=text]').checked=true;$('newDialog').showModal();$('newName').focus()};document.querySelectorAll('[data-close-new]').forEach(b=>b.onclick=()=>$('newDialog').close());$('createProject').onclick=()=>{const kind=document.querySelector('[name=newKind]:checked')?.value||'text';const p=newProj($('newName').value.trim()||'未命名项目',kind);p.mode=document.querySelector('[name=newMode]:checked')?.value||'default';if(newKnowledgeLinks?.knowledgeIds?.length)p.knowledgeIds=newKnowledgeLinks.knowledgeIds;state.projects.push(p);state.active=p.id;state.seg=p.segments[0].id;state.step='source';$('newDialog').close();persist();draw()};$('newName').onkeydown=e=>{if(e.key==='Enter')$('createProject').click()};$('addSegment').onclick=()=>{if(proj().kind==='parameter')return toast('参数表按整张表管理，请新建项目处理另一张表');if(busy||isTextProject(proj())&&sourceIsLocked(proj()))return;const s=newSeg();proj().segments.push(s);state.seg=s.id;state.step='source';persist();draw();};$('removeSegment').onclick=()=>{if(proj().kind==='parameter'||busy||isTextProject(proj())&&sourceIsLocked(proj()))return;const p=proj();if(p.segments.length<2)return;if(!confirm('删除这一段及其所有版本？'))return;p.segments=p.segments.filter(t=>t.id!==seg().id);state.seg=p.segments[0].id;persist();draw()};$('segmentList').onclick=e=>{const b=e.target.closest('[data-sid]');if(b&&!agentSession){state.seg=b.dataset.sid;draw();persist()}};$('backupProject').onclick=saveJSON;$('importBackup').onclick=uploadBackup;$('openSettings').onclick=openSettings;$('closeSettings').onclick=()=>$('settingsDialog').close();$('finishSettings').onclick=()=>{saveSettings();$('settingsDialog').close();draw()};$('settingsDialog').addEventListener('close',()=>{saveSettings();draw()});$('termAdd').onclick=()=>{const a=$('termSource').value.trim(),targets=$('termTarget').value.split(/\s*[|;；]\s*/).map(x=>x.trim()).filter(Boolean);if(!a||!targets.length)return toast('请输入术语和译法');const old=proj().terms.find(t=>norm(t.source)===norm(a));if(old)old.targets=[...new Set([...old.targets,...targets])];else proj().terms.push({source:a,targets});$('termSource').value='';$('termTarget').value='';termsRender();persist()};$('termsList').onclick=e=>{const b=e.target.closest('[data-termdel]');if(b){proj().terms.splice(+b.dataset.termdel,1);termsRender();persist()}};$('apiKey').oninput=e=>{apiKey=e.target.value;updateAPI()};$('apiEndpoint').oninput=updateAPI;$('apiModel').oninput=updateAPI;$('clearKey').onclick=()=>{apiKey='';$('apiKey').value='';updateAPI()};$('testApi').onclick=()=>{saveSettings();withBusy('连接测试',async()=>{const txt=await api([{role:'user',content:'Reply with OK.'}],0,false);$('apiStatus').textContent='连接成功：'+txt.slice(0,70)})};$('deleteProject').onclick=()=>{if(!confirm('永久删除当前项目及全部版本？此操作不可撤销。'))return;state.projects=state.projects.filter(p=>p.id!==proj().id);normalizeState();$('settingsDialog').close();persist();draw()};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();clearTimeout(saveTimer);try{writeWorkspace();toast('本地已保存')}catch{toast('保存失败，请导出项目备份')}}});window.addEventListener('beforeunload',()=>{try{writeWorkspace()}catch{}});}
+function bind(){$('workflowModeSwitch').onclick=toggleAgent;$('modeTop').onclick=$('openAISettings').onclick=()=>openSettings('ai');document.querySelectorAll('[name=projectMode]').forEach(r=>r.addEventListener('change',updateModeUI));$('closeStageAI').onclick=()=>$('stageAI').hidden=true;$('sendStageAI').onclick=sendStageQuestion;document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(b.dataset.step));$('projectSelect').onchange=async e=>{const next=state.projects.find(p=>p.id===e.target.value);if(!next)return;if(agentSession){refreshProjectPicker();return;}if(proj().kind==='parameter'&&$('paramFrame'))await paramCapture(false);selectProject(next,true)};$('quickOCR').onclick=()=>{if(agentSession)return;if(proj().kind==='parameter'){state.step='source';draw();toast('当前已在图片 OCR 项目，可点击右侧「退出 OCR」返回');return;}lastTextProjectId=proj().id;const pending=state.projects.find(p=>p.kind==='parameter'&&!shouldSaveProject(p));if(pending){selectProject(pending);return;}const p=newProj('未命名参数表','parameter');if(proj().knowledgeIds?.length)p.knowledgeIds=proj().knowledgeIds.slice();state.projects.push(p);state.active=p.id;state.seg=p.segments[0].id;state.step='source';persist();draw();toast('已进入图片 OCR：上传参数图片，再点击运行本地 OCR');};$('newProject').onclick=()=>{if(agentSession)return;newKnowledgeLinks={};document.querySelector('[name=newMode][value=default]').checked=true;knowledge?.association($('knowledgeNewLinks'),newKnowledgeLinks);$('newName').value='';document.querySelector('[name=newKind][value=text]').checked=true;$('newDialog').showModal();$('newName').focus()};document.querySelectorAll('[data-close-new]').forEach(b=>b.onclick=()=>$('newDialog').close());$('createProject').onclick=()=>{const kind=document.querySelector('[name=newKind]:checked')?.value||'text';const p=newProj($('newName').value.trim()||(kind==='video'?'字幕项目':'未命名项目'),kind==='video'?'text':kind);if(kind==='video')Object.assign(p,{videoMode:true,standaloneVideo:true,videoOriginProjectId:proj().id,sourceLang:'英语',targetLang:'中文'});p.mode=document.querySelector('[name=newMode]:checked')?.value||'default';if(newKnowledgeLinks?.knowledgeIds?.length)p.knowledgeIds=newKnowledgeLinks.knowledgeIds;state.projects.push(p);$('newDialog').close();selectProject(p)};$('newName').onkeydown=e=>{if(e.key==='Enter')$('createProject').click()};$('addSegment').onclick=()=>{if(proj().kind==='parameter')return toast('参数表按整张表管理，请新建项目处理另一张表');if(busy||isTextProject(proj())&&sourceIsLocked(proj()))return;const s=newSeg();proj().segments.push(s);state.seg=s.id;state.step='source';persist();draw();};$('removeSegment').onclick=()=>{if(proj().kind==='parameter'||busy||isTextProject(proj())&&sourceIsLocked(proj()))return;const p=proj();if(p.segments.length<2)return;if(!confirm('删除这一段及其所有版本？'))return;p.segments=p.segments.filter(t=>t.id!==seg().id);state.seg=p.segments[0].id;persist();draw()};$('segmentList').onclick=e=>{const b=e.target.closest('[data-sid]');if(b&&!agentSession){state.seg=b.dataset.sid;draw();persist()}};$('backupProject').onclick=saveJSON;$('importBackup').onclick=uploadBackup;$('openSettings').onclick=openSettings;$('closeSettings').onclick=()=>$('settingsDialog').close();$('finishSettings').onclick=()=>{saveSettings();$('settingsDialog').close();draw()};$('settingsDialog').addEventListener('close',()=>{saveSettings();draw()});$('termAdd').onclick=()=>{const a=$('termSource').value.trim(),targets=$('termTarget').value.split(/\s*[|;；]\s*/).map(x=>x.trim()).filter(Boolean);if(!a||!targets.length)return toast('请输入术语和译法');const old=proj().terms.find(t=>norm(t.source)===norm(a));if(old)old.targets=[...new Set([...old.targets,...targets])];else proj().terms.push({source:a,targets});$('termSource').value='';$('termTarget').value='';termsRender();persist()};$('termsList').onclick=e=>{const b=e.target.closest('[data-termdel]');if(b){proj().terms.splice(+b.dataset.termdel,1);termsRender();persist()}};$('apiKey').oninput=e=>{apiKey=e.target.value;updateAPI()};$('apiEndpoint').oninput=updateAPI;$('apiModel').oninput=updateAPI;$('clearKey').onclick=()=>{apiKey='';$('apiKey').value='';updateAPI()};$('testApi').onclick=()=>{saveSettings();withBusy('连接测试',async()=>{const txt=await api([{role:'user',content:'Reply with OK.'}],0,false);$('apiStatus').textContent='连接成功：'+txt.slice(0,70)})};$('deleteProject').onclick=()=>{if(!confirm('永久删除当前项目及全部版本？此操作不可撤销。'))return;state.projects=state.projects.filter(p=>p.id!==proj().id);normalizeState();$('settingsDialog').close();persist();draw()};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();clearTimeout(saveTimer);try{writeWorkspace();toast('本地已保存')}catch{toast('保存失败，请导出项目备份')}}});window.addEventListener('beforeunload',()=>{try{writeWorkspace()}catch{}});}
 async function readZipEntry(buf,target){
  const d=new DataView(buf);const u=new Uint8Array(buf);let e=-1;
  for(let k=d.byteLength-22;k>=Math.max(0,d.byteLength-65557);k--){if(d.getUint32(k,true)===0x06054b50){e=k;break;}}
@@ -1186,7 +1248,7 @@ function renderParamSource(){
  $('stageContent').innerHTML=`<div class="parameter-intro"><strong>01 原文 · 图片 OCR</strong>　先在下方上传设备参数图片，运行本地 OCR，逐格核对型号、数值、±、负号、单位和注释所属参数。此处校对的是<strong>原文</strong>，中文在下一阶段统一完成。原图、识别词框和边界会与当前项目绑定并独立存储。</div><div class="summary-panel"><div class="param-summary"><span id="paramLoadStatus">初始化 OCR…</span><span>${proj().parameter?'已建立参数表源文，可继续校对':'尚未把识别结果提交到翻译流程'}</span></div><span class="pill">图片识别模式</span></div><iframe id="paramFrame" class="param-frame" title="参数图片识别及原文校对模块"></iframe><input type="file" id="paramJsonInput" accept=".json,application/json" hidden>`;
  $('paramToDraft').onclick=()=>go('draft');
  $('paramLoadSaved').onclick=()=>$('paramJsonInput').click();
- $('paramExitOCR').onclick=async()=>{const p=proj();if($('paramFrame')&&paramFrameReady){try{await paramCapture(false);}catch(e){toast('OCR 保存提示：'+e.message)}}let previous=state.projects.find(x=>x.id===lastTextProjectId&&x.kind==='text')||state.projects.find(x=>x.kind==='text');if(!previous){previous=newProj('未命名项目','text');state.projects.push(previous);}state.active=previous.id;state.seg=previous.segments[0].id;state.step='source';lastTextProjectId='';persist();draw();toast(shouldSaveProject(p)?'已返回原项目；OCR 项目保留在项目列表中':'已返回原项目');};
+ $('paramExitOCR').onclick=async()=>{const p=proj();if($('paramFrame')&&paramFrameReady){try{await paramCapture(false);}catch(e){toast('OCR 保存提示：'+e.message)}}let previous=state.projects.find(x=>x.id===lastTextProjectId&&x.kind==='text')||state.projects.find(x=>x.kind==='text');if(!previous){previous=newProj('未命名项目','text');state.projects.push(previous);}state.active=previous.id;state.seg=previous.segments[0].id;state.step='source';lastTextProjectId='';if(entryMediaProjects.has(p.id))projectEntry=true;persist();draw();toast(shouldSaveProject(p)?'已返回原项目；OCR 项目保留在项目列表中':'已返回原项目');};
  $('paramJsonInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>35000000)throw Error('文件不得超过35MB');const o=JSON.parse(await file.text());if(o.schema!=='week8.parameter-project.v1')throw Error('这份 JSON 不是 参数 OCR 工程文件');const f=$('paramFrame');f.contentWindow.postMessage({type:'TW_RESTORE',snapshot:o},'*');toast('正在载入 参数原图及 OCR 工程，校对后点击「确认原文」');}catch(err){toast('导入失败：'+err.message)}e.target.value='';};
  paramLoadFrame();
 }
@@ -1269,8 +1331,9 @@ async function startWorkspace(){
 
   document.documentElement.dataset.workspaceState='initializing';
   window.frameElement?.dispatchEvent(new Event('th-workspace-dom'));
-  boot();
   const start=new URLSearchParams(location.search).get('start');
+  projectEntry=!['text','ocr','video'].includes(start);
+  boot();
   if(start==='text'&&(proj().kind!=='text'||proj().videoMode)){
    const text=state.projects.find(p=>p.kind==='text'&&!p.videoMode)||newProj();
    if(!state.projects.includes(text))state.projects.push(text);

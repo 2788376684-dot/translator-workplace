@@ -71,3 +71,17 @@ jobs:
           done
           echo "::error::Production assets did not match the checked-out revision."
           exit 1
+      - name: Verify live parallel text lookup returns a document
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 2 --max-time 20 \
+            -H 'Content-Type: application/json' \
+            --data '{"language":"英语","queries":["museum conservation","museum collections conservation"]}' \
+            https://translator-workplace.vercel.app/api/parallel-texts -o /tmp/transhelper-live-sources.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/transhelper-live-sources.json') as source:
+              rows = json.load(source)['sources']
+          assert rows and all(row['title'] and row['url'].startswith(('https://en.wikipedia.org/?curid=', 'https://doi.org/')) for row in rows)
+          print(f'Live lookup returned {len(rows)} direct document links.')
+          PY
