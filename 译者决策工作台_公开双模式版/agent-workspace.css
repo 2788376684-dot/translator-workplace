@@ -46,3 +46,15 @@ html body .app.agent-workspace .workgrid {display:block!important}
  .agent-controls{flex-basis:100%}
  html body .app.text-workspace .topbar #th-top-flow .nav-step{flex:1 1 calc(50% - 9px)!important;min-width:0!important}
 }
+.agent-log,.agent-legacy {margin-top:12px;border-top:1px solid #d5e0e5;padding-top:10px}
+.agent-log summary,.agent-legacy summary {cursor:pointer;font-weight:650;color:#273c48}
+.agent-log ol {list-style:none;padding:0;margin:8px 0 0;max-height:16rem;overflow:auto}
+.agent-log li {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:6px 4px;border-bottom:1px solid #e5ecef;font-size:13px;color:#273c48;overflow-wrap:anywhere}
+.agent-log time {font-variant-numeric:tabular-nums;color:#53636a}
+.agent-sentence-nav {display:flex;align-items:center;justify-content:space-between;gap:8px;border-block:1px solid #d5e0e5;padding:8px 0}
+.agent-sentence-nav h3 {font-size:14px;margin:0;color:#273c48}
+.agent-sentence-nav small {font-size:12px;color:#53636a}
+.agent-review-grid > * {min-width:0}
+.agent-review-grid > div {background:#f2f6f7;border-radius:7px;padding:10px}
+.agent-review-grid label,.agent-issue label {color:#273c48;font-weight:600}
+.agent-issue label {display:block;margin-top:8px}
