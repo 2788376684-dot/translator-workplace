@@ -35,28 +35,38 @@ body.studio-home {
  linear-gradient(0deg,#080e1470,transparent 25%,transparent 80%,#080e1450);
 }
 .studio-space {margin:0 0 12px;color:#b8d8d2;font-size:12px;letter-spacing:.31em;text-transform:uppercase}
-.studio-intro h1 {margin:0;font-size:clamp(54px,9vw,154px);letter-spacing:-.075em;line-height:1.08;font-weight:650;text-shadow:0 5px 48px #080e14aa}
+.studio-intro h1 {margin:0;font-size:clamp(54px,8.3vw,140px);letter-spacing:-.065em;line-height:1.08;font-weight:620;text-shadow:0 5px 48px #080e14aa}
 .studio-entry {
- display:inline-flex;flex-direction:column;align-items:flex-start;gap:7px;
- padding:10px 12px 8px 0;margin-top:clamp(20px,5svh,50px);outline-offset:6px;
- font-size:14px;letter-spacing:.055em;font-weight:650;
+ position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:24px;
+ min-height:48px;padding:0 2px;margin-top:clamp(20px,4.1svh,42px);outline-offset:6px;
+ font-size:15px;letter-spacing:.06em;font-weight:570;white-space:nowrap;
+}
+.studio-entry::after {
+ content:'';position:absolute;inset:auto 0 0;height:1px;
+ background:linear-gradient(90deg,#8ccbc295,#75a6ad58 59%,#75929a16);
 }
 .studio-key {
- position:relative;display:block;width:clamp(110px,12vw,160px);height:58px;
- filter:drop-shadow(0 0 9px #9ce6e78c);
- transform:rotate(-14deg);transform-origin:28px 29px;
+ --key-ink:#a9d6cd;position:relative;display:block;flex:none;width:54px;height:24px;
 }
-.studio-key i:first-child {
- position:absolute;left:0;top:0;width:58px;height:58px;border:1px solid #d9fff1;border-radius:50%;
- background:linear-gradient(145deg,#f2fff3,#95d5d6 55%,#5e929c);
- -webkit-mask-image:radial-gradient(circle,transparent 0 14px,#000 15px);
- mask-image:radial-gradient(circle,transparent 0 14px,#000 15px)
+.studio-key::before,.studio-key::after {
+ content:'';position:absolute;border-radius:50%;box-sizing:border-box;left:0;top:1px;width:22px;height:22px;
 }
-.studio-key i:last-child {
- position:absolute;left:54px;right:0;top:20px;height:25px;
- clip-path:polygon(0 0,87% 0,100% 27%,100% 62%,86% 62%,86% 100%,70% 100%,70% 62%,53% 62%,53% 82%,40% 82%,40% 62%,0 62%);
- background:linear-gradient(180deg,#ecfff1,#a4d8da 55%,#6b9fac)
+.studio-key::before {
+ border:1px solid var(--key-ink);
+ background:radial-gradient(circle at 65% 55%,transparent 44%,#557d7c25 74%);
 }
+.studio-key::after {
+ inset:5px auto auto 4px;width:14px;height:14px;border:1px solid #719e9960;
+}
+.studio-key i {
+ position:absolute;left:21px;right:1px;top:11px;height:8px;color:var(--key-ink);
+ border-top:1px solid currentColor;
+}
+.studio-key i::before,.studio-key i::after {
+ content:'';position:absolute;top:-1px;width:1px;background:currentColor;
+}
+.studio-key i::before {right:8px;height:5px}
+.studio-key i::after {right:1px;height:8px}
 .studio-footer {font-size:12px;color:var(--studio-dim);padding-block:18px}
 .studio-footer strong {color:var(--studio-ink);font-weight:630}
 .studio-motion {
@@ -72,12 +82,13 @@ body.studio-home {
  .studio-intro h1 {font-size:clamp(50px,13vw,90px)}
 }
 @media(hover:hover) and (pointer:fine) {
- .studio-entry:hover {color:#cdf6eb}
+ .studio-entry:hover {color:#d4f2e9}
+ .studio-entry:hover .studio-key {--key-ink:#d4f2e9}
 }
 @media(prefers-reduced-motion:no-preference) {
  .studio-key {transition:transform 150ms cubic-bezier(.23,1,.32,1)}
- .studio-entry:active .studio-key {transform:rotate(-14deg) scale(.97)}
+ .studio-entry:active .studio-key {transform:translateX(1px) scale(.97)}
  @media(hover:hover) and (pointer:fine) {
-  .studio-entry:hover:not(:active) .studio-key {transform:rotate(-9deg) translateX(3px)}
+  .studio-entry:hover:not(:active) .studio-key {transform:translateX(3px)}
  }
 }
