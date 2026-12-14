@@ -73,34 +73,52 @@
 .final-layout>.assistant .chat-entry textarea{min-height:96px!important;height:120px!important;box-sizing:border-box;width:100%}
 .final-layout>.assistant .chat-entry .btn{align-self:flex-end;min-width:120px}
 @media(max-width:760px){.final-layout{grid-template-columns:minmax(0,1fr)!important}.final-layout>.pane:nth-child(-n+2){height:390px}.final-layout>.assistant{grid-column:1}}
-</style></head><body>
+</style><link id="transhelper-theme" rel="stylesheet" href="/transhelper-theme.css?v=6">
+<link id="th-draft-layout-style" rel="stylesheet" href="/transhelper-draft-layout.css?v=1">
+<link id="transhelper-quick-actions-style" rel="stylesheet" href="/transhelper-quick-actions.css?v=5">
+<link id="transhelper-export-scope-style" rel="stylesheet" href="/transhelper-export-scope.css?v=1">
+<link id="th-project-settings-style" rel="stylesheet" href="/transhelper-project-settings.css?v=3">
+<link id="th-experience-style" rel="stylesheet" href="/transhelper-experience.css?v=3">
+<link rel="stylesheet" href="/studio.css?v=3">
+<script defer src="/studio.js?v=3"></script>
+</head><body>
 <div class="app">
   <aside class="sidebar">
-    <div class="logo"><span class="symbol">T<span class="symdot">·</span></span><span class="logo-text">Translator<br><strong>Workplace</strong></span></div>
-    <div class="side-label">当前项目</div>
-    <div class="project-control"><select id="projectSelect" aria-label="选择项目"></select><button class="icon-btn new-project" id="newProject" aria-label="新建项目" title="新建项目">＋</button></div>
-    <div class="side-label" id="th-ai-state-heading">当前 AI 状态</div>
-    <div id="th-ai-state-row" role="group" aria-labelledby="th-ai-state-heading">
-      <button id="modeTop" type="button" class="mode-banner th-sidebar-mode" aria-haspopup="dialog" aria-label="切换 AI 模式，当前为默认 AI">默认 AI</button>
-      <div id="workspaceCloud"><a href="/account.html" target="_top" id="workspaceCloudLink">账户与云端</a></div>
-    </div>
-    <button class="btn quiet" id="workflowModeSwitch" type="button">自动翻译与审校</button>
-    <div class="side-label workflow-label">工作流程</div>
-    <nav id="workflow" class="workflow" aria-label="翻译阶段">
-      <button data-step="source" class="nav-step active"><span class="nav-num">01</span><span>译前准备</span><span class="nav-state" id="state-source">·</span></button>
-      <button data-step="draft" class="nav-step"><span class="nav-num">02</span><span>初稿生成</span><span class="nav-state" id="state-draft">·</span></button>
-      <button data-step="revision" class="nav-step"><span class="nav-num">03</span><span>二稿修改</span><span class="nav-state" id="state-revision">·</span></button>
-      <button data-step="final" class="nav-step"><span class="nav-num">04</span><span>终稿确认</span><span class="nav-state" id="state-final">·</span></button>
+    <div class="logo" data-transhelper-brand="v2"><a class="th-brand-shell" href="/" target="_top" aria-label="Transhelper"><span class="th-brand-symbol">T.</span></a></div>
+    <nav id="workflow" class="workflow" aria-label="项目工具">
+     <div id="th-sidebar-tools" class="th-sidebar-tools">
+      <button class="btn quiet" id="openKnowledge" type="button">知识库</button>
+      <button class="btn quiet" id="openSettings" type="button">项目设置</button>
+      <button class="btn quiet" id="importBackup">导入项目</button>
+      <button id="quickOCR" type="button" hidden>图片 OCR</button>
+     </div>
     </nav>
     <div class="side-grow"></div>
-    <div class="side-bottom"><span id="saveIndicator"><i class="status-dot"></i> 本地已保存</span><button class="text-btn" id="backupProject">导出备份</button></div>
+    <div class="side-bottom"><button class="text-btn" id="backupProject">导出备份</button></div>
+    <div id="workspaceCloud"><a href="/account.html" target="_top" id="workspaceCloudLink">账户与云端</a></div>
   </aside>
   <div class="content">
-    <header class="topbar"><div class="crumb"><span id="crumbProject">未命名项目</span><strong id="crumbStep">原文</strong></div><div class="top-right"><button id="quickOCR" type="button" hidden>图片 OCR</button><span id="overallProgress">0 / 1 段完成</span><button class="btn quiet" id="openSettings" type="button"><span class="tiny-icon">⚙</span> 项目设置</button><button class="btn quiet" id="openAISettings" type="button">AI 设置</button><button class="btn quiet" id="openKnowledge" type="button">知识库</button><button class="btn quiet" id="importBackup">导入项目</button></div></header>
+    <header class="studio-head">
+     <div class="studio-project"><div class="project-control"><select id="projectSelect" aria-label="选择项目"></select><button class="icon-btn new-project" id="newProject" aria-label="新建项目" title="新建项目">＋</button></div></div>
+     <div class="studio-steps">
+      <nav id="th-top-flow" class="th-top-flow" aria-label="翻译阶段">
+       <button data-step="source" title="译前准备" class="nav-step active"><span class="nav-num">01</span><span>准备</span><span class="nav-state" id="state-source">·</span></button>
+       <button data-step="draft" title="初稿生成" class="nav-step"><span class="nav-num">02</span><span>翻译</span><span class="nav-state" id="state-draft">·</span></button>
+       <button data-step="revision" title="二稿修改" class="nav-step"><span class="nav-num">03</span><span>审校</span><span class="nav-state" id="state-revision">·</span></button>
+       <button data-step="final" title="终稿确认" class="nav-step"><span class="nav-num">04</span><span>交付</span><span class="nav-state" id="state-final">·</span></button>
+      </nav>
+      <nav id="specialWorkflow" aria-label="当前项目操作阶段" hidden></nav>
+     </div>
+     <div class="studio-status">
+      <span id="saveIndicator"><i class="status-dot"></i> 本地已保存</span>
+      <button id="modeTop" type="button" class="mode-banner th-sidebar-mode" aria-haspopup="dialog" aria-label="切换 AI 模式，当前为默认 AI">默认 AI</button>
+      <button class="btn quiet" id="workflowModeSwitch" type="button">自动翻译与审校</button>
+     </div>
+    </header>
+    <div hidden><span id="crumbProject"></span><strong id="crumbStep"></strong><span id="overallProgress"></span><button class="btn quiet" id="openAISettings" type="button">AI 设置</button></div>
     <main class="main">
       <div class="stagebar"><div class="stage-title"><h1 class="stage-caption" id="stageCaption">原文导入</h1><p id="stageSub">输入或导入原文，建立段落。</p></div><div id="stageActions" class="stage-actions"></div><button type="button" id="videoBack" class="btn quiet" hidden>返回翻译项目</button></div>
       <details id="agentExecution" class="agent-execution" hidden></details>
-      <nav id="specialWorkflow" aria-label="当前项目操作阶段" hidden></nav>
       <details id="knowledgeEvidence" hidden><summary>知识库证据</summary><div id="knowledgeEvidenceBody"></div></details>
       <div class="workgrid">
         <aside class="segments"><div class="segments-head"><strong>段落</strong><button id="addSegment" class="icon-btn" title="添加段落" aria-label="添加段落">＋</button></div><div id="segmentList" class="segment-list"></div><div class="segment-foot"><span id="segmentCount">1 段</span><button class="text-btn" id="removeSegment">删除当前段</button></div></aside>
@@ -705,7 +723,7 @@ function splitSource(content){return applyDocumentSource(content);}
 function baseContext(s){let p=proj();return `源语言：${p.sourceLang}。目标语言：${p.targetLang}。文体：${p.tone||'根据原文判断'}。项目要求：${p.instructions||'准确且自然'}。\n术语：${p.terms.map(t=>t.source+' → '+t.targets.join(' / ')).join('；')||'未指定'}。\n原文：\n${s.source}`;}
 const defaultDraftPrompt='面向项目指定读者翻译全文，遵守术语表。核对指代、专名、数字与程度，保留原文的不确定性。准确传递信息，保留文体与语气，直接给出完整译文，不附解释。';
 const defaultReviewPrompt='请逐句核对初稿与原文，优先纠正误译、漏译、指代、逻辑、文体及不自然搭配。只修改确有理由的问题，保留原文风格。每句 reason 必填，用简短中文引用本句具体词语或结构，说明其与原意、语气或逻辑的关系。修改时指出初译的问题和改法的效果，保留时说明现有译法准确传达了什么。禁用“更自然”“无需修改”等空泛结论。证据不足写明疑点。';
-function renderDraft(){if(proj().kind==='parameter')return renderParamDraft();const s=seg();action(`<button class="btn" id="backSource">原文</button><button class="btn primary" id="toRevision">${s.draft?'查看二稿':'确认初稿并继续'}</button>`);if(!s.source.trim())return missing('请先添加原文','source');$('stageContent').innerHTML=`<div class="draft-layout">${sourcePane(s)}<div>${panel(s.draft?'初稿 · 已锁定':'初稿 · 待确认',`<textarea id="draftEditor" class="editor-text ${s.draft?'readonly':''}" ${s.draft?'readonly':''} placeholder="调用 AI 生成，或粘贴已有初稿">${E(s.draft||s.draftInput)}</textarea>`,s.draft?(s.draftMeta?.kind||'')+' · '+(s.draftMeta?.at||''):'尚未锁定',s.draft?`<span class="muted">此版本固定保存，不随二稿或终稿更改</span><button class="btn small" id="rebuildDraft">重新建立初稿</button>`:`<span class="muted">检查文本后锁定，作为后续审校基准</span><button class="btn primary small" id="lockDraft">锁定初稿</button>`)}</div></div>${!s.draft?`${panel('生成设置',`<div class="pane-content"><div class="prompt-strip" style="margin:-17px -17px 13px"><label>Prompt</label><span class="muted">仅用于本次生成，可以完全改写</span><button class="btn small" id="resetPrompt">恢复默认</button></div><textarea class="field prompt-area" id="draftPrompt" aria-label="自定义初稿Prompt">${E(uiPrompt[s.id]??defaultDraftPrompt)}</textarea><div class="more-tools" style="margin-top:12px"><span class="pill blue">翻译方向：${E(proj().sourceLang)} → ${E(proj().targetLang)}</span><button class="btn small" type="button" id="swapDraftDirection">切换方向</button></div><div class="more-tools" style="margin-top:12px"><button class="btn primary" id="runDraft">使用 AI 生成初稿</button><span class="muted" id="aiActivity">也可手动粘贴初稿，不必连接 AI</span></div></div>`)}`:''}<div class="doc-footer"><span class="muted">初稿锁定后，将独立保留。AI 审校会另行生成二稿。</span></div>`;
+function renderDraft(){if(proj().kind==='parameter')return renderParamDraft();const s=seg();action(`<button class="btn" id="backSource">原文</button><button class="btn primary" id="toRevision">${s.draft?'查看二稿':'确认初稿并继续'}</button>`);if(!s.source.trim())return missing('请先添加原文','source');$('stageContent').innerHTML=`<div class="draft-layout">${sourcePane(s)}<div>${panel(s.draft?'初稿 · 已锁定':'初稿 · 待确认',s.draft?`<div class="readbox locked-draft" tabindex="0" aria-label="已锁定初稿">${E(s.draft)}</div>`:`<textarea id="draftEditor" class="editor-text" placeholder="调用 AI 生成，或粘贴已有初稿">${E(s.draftInput)}</textarea>`,s.draft?(s.draftMeta?.kind||'')+' · '+(s.draftMeta?.at||''):'尚未锁定',s.draft?`<span class="muted">此版本固定保存，不随二稿或终稿更改</span><button class="btn small" id="rebuildDraft">重新建立初稿</button>`:`<span class="muted">检查文本后锁定，作为后续审校基准</span><button class="btn primary small" id="lockDraft">锁定初稿</button>`)}</div></div>${!s.draft?`${panel('生成设置',`<div class="pane-content"><div class="prompt-strip" style="margin:-17px -17px 13px"><label>Prompt</label><span class="muted">仅用于本次生成，可以完全改写</span><button class="btn small" id="resetPrompt">恢复默认</button></div><textarea class="field prompt-area" id="draftPrompt" aria-label="自定义初稿Prompt">${E(uiPrompt[s.id]??defaultDraftPrompt)}</textarea><div class="more-tools" style="margin-top:12px"><span class="pill blue">翻译方向：${E(proj().sourceLang)} → ${E(proj().targetLang)}</span><button class="btn small" type="button" id="swapDraftDirection">切换方向</button></div><div class="more-tools" style="margin-top:12px"><button class="btn primary" id="runDraft">使用 AI 生成初稿</button><span class="muted" id="aiActivity">也可手动粘贴初稿，不必连接 AI</span></div></div>`)}`:''}<div class="doc-footer"><span class="muted">初稿锁定后，将独立保留。AI 审校会另行生成二稿。</span></div>`;
  $('backSource').onclick=()=>go('source');$('toRevision').onclick=()=>{if(!seg().draft){lockDraft();if(!seg().draft)return;}go('revision')};if(s.draft){$('rebuildDraft').onclick=()=>reopenTextStage('draft');}else{ $('draftEditor').addEventListener('input',e=>{s.draftInput=e.target.value;persist()});$('lockDraft').onclick=lockDraft;$('draftPrompt').addEventListener('input',e=>uiPrompt[s.id]=e.target.value);$('resetPrompt').onclick=()=>{$('draftPrompt').value=defaultDraftPrompt;uiPrompt[s.id]=defaultDraftPrompt;};$('runDraft').onclick=runDraft;$('swapDraftDirection').onclick=()=>{const p=proj();[p.sourceLang,p.targetLang]=[p.targetLang,p.sourceLang];persist();draw();};}}
 function lockDraft(value){if(agentSession)return;const s=seg();const text=typeof value==='string'?value.trim():$('draftEditor')?.value.trim()||s.draftInput.trim();if(!text)return toast('请先生成或填写初稿');s.draftInput=text;s.draft=text;s.draftMeta={kind:s.draftOrigin||'人工确认',at:time()};s.draftOrigin='';state.step='revision';reviewSetupOpen=false;persist();draw();toast('初稿已锁定');}
 const uiPrompt={},uiReview={};
@@ -1361,6 +1379,7 @@ async function startWorkspace(){
   }
   if(start==='ocr'&&proj().kind!=='parameter')$('quickOCR').click();
   if(start==='video'&&!proj().videoMode)openNewSubtitleProject(proj());
+  window.refreshStudio?.();
   document.documentElement.dataset.workspaceState='ready';
  }catch(error){
   document.documentElement.dataset.workspaceState='failed';

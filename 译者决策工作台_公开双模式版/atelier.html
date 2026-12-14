@@ -24,7 +24,15 @@ body.th-header-integrated #account-entry,body.th-header-integrated #tw-cloud-sta
 #retryWorkspace{font:inherit;padding:7px 12px;border:1px solid #c6d3dc;border-radius:8px;background:#fff;color:#254d66;cursor:pointer}
 </style>
 <link rel="stylesheet" href="/transhelper-shell-experience.css?v=3">
-<link rel="stylesheet" href="/transhelper-prism.css?v=studio-1"></head>
+<link rel="stylesheet" href="/transhelper-prism.css?v=studio-1"><link rel="preload" as="style" href="/transhelper-theme.css?v=6">
+<link rel="preload" as="style" href="/transhelper-draft-layout.css?v=1">
+<link rel="preload" as="style" href="/transhelper-quick-actions.css?v=5">
+<link rel="preload" as="style" href="/transhelper-export-scope.css?v=1">
+<link rel="preload" as="style" href="/transhelper-project-settings.css?v=3">
+<link rel="preload" as="style" href="/transhelper-experience.css?v=3">
+<link rel="preload" as="style" href="/studio.css?v=3">
+<link rel="preload" as="script" href="/studio.js?v=3">
+</head>
 <body>
 <a id="account-entry" href="/account.html" aria-label="打开账户与云端">账户与云端</a>
 <div id="th-account-panel" hidden><div id="th-account-dialog" role="dialog" aria-modal="true" aria-label="账户与云端"><button type="button" id="th-account-close" aria-label="关闭账户与云端">×</button><iframe id="th-account-frame" title="账户与云端"></iframe></div></div>
@@ -101,14 +109,6 @@ function show(){
    continuity.onerror=()=>console.warn('Workspace recovery unavailable; native editor and exports remain operational.');
    d.head.appendChild(continuity);
   }
-  // Load the optional theme after the existing enhancement scripts.
-  // No mutation of persisted state, OCR geometry, or translation content.
-  if(!d.getElementById('transhelper-theme')){
-   const theme=d.createElement('link');
-   theme.id='transhelper-theme';theme.rel='stylesheet';theme.href='/transhelper-theme.css?v=6';
-   theme.onerror=()=>console.warn('Transhelper theme unavailable; original layout remains operational.');
-   d.head.appendChild(theme);
-  }
   if(!d.getElementById('transhelper-brand-loader')){
    const brand=d.createElement('script');
    brand.id='transhelper-brand-loader';brand.src='/transhelper-brand.js?v=6';
@@ -129,12 +129,6 @@ function show(){
    progress.onerror=()=>console.warn('AI progress display unavailable; original AI actions remain operational.');
    d.head.appendChild(progress);
   }
-  if(!d.getElementById('th-draft-layout-style')){
-   const sheet=d.createElement('link');
-   sheet.id='th-draft-layout-style';sheet.rel='stylesheet';
-   sheet.href='/transhelper-draft-layout.css?v=1';
-   d.head.appendChild(sheet);
-  }
   if(!d.getElementById('th-draft-layout-loader')){
    const draftLayout=d.createElement('script');
    draftLayout.id='th-draft-layout-loader';
@@ -142,26 +136,12 @@ function show(){
    draftLayout.onerror=()=>console.warn('Draft prompt layout unavailable; native editor remains operational.');
    d.head.appendChild(draftLayout);
   }
-  if(!d.getElementById('transhelper-quick-actions-style')){
-   const sheet=d.createElement('link');
-   sheet.id='transhelper-quick-actions-style';
-   sheet.rel='stylesheet';sheet.href='/transhelper-quick-actions.css?v=5';
-   sheet.onerror=()=>console.warn('Quick actions theme unavailable.');
-   d.head.appendChild(sheet);
-  }
   if(!d.getElementById('transhelper-quick-actions-loader')){
    const quick=d.createElement('script');
    quick.id='transhelper-quick-actions-loader';
    quick.src='/transhelper-quick-actions.js?v=3';
    quick.onerror=()=>console.warn('Quick actions unavailable; original AI and backup controls remain accessible.');
    d.head.appendChild(quick);
-  }
-  if(!d.getElementById('transhelper-export-scope-style')){
-   const sheet=d.createElement('link');
-   sheet.id='transhelper-export-scope-style';
-   sheet.rel='stylesheet';sheet.href='/transhelper-export-scope.css?v=1';
-   sheet.onerror=()=>console.warn('Export scope styling unavailable.');
-   d.head.appendChild(sheet);
   }
   if(!d.getElementById('transhelper-export-scope-loader')){
    const scope=d.createElement('script');
@@ -186,13 +166,6 @@ function show(){
    provider.onerror=()=>console.warn('AI provider label unavailable.');
    d.head.appendChild(provider);
   }
-  if(!d.getElementById('th-project-settings-style')){
-   const sheet=d.createElement('link');
-   sheet.id='th-project-settings-style';sheet.rel='stylesheet';
-   sheet.href='/transhelper-project-settings.css?v=3';
-   sheet.onerror=()=>console.warn('Project settings presentation styles unavailable.');
-   d.head.appendChild(sheet);
-  }
   if(!d.getElementById('th-project-settings-loader')){
    const settings=d.createElement('script');
    settings.id='th-project-settings-loader';
@@ -200,47 +173,12 @@ function show(){
    settings.onerror=()=>console.warn('Project settings presentation enhancement unavailable.');
    d.head.appendChild(settings);
   }
-  // Presentation-only navigation swap; native workflow buttons stay intact.
-  if(!d.getElementById('th-navigation-swap-style')){
-   const sheet=d.createElement('link');
-   sheet.id='th-navigation-swap-style';sheet.rel='stylesheet';
-   sheet.href='/transhelper-navigation-swap.css?v=1';
-   sheet.onerror=()=>console.warn('Navigation swap style unavailable; original layout remains usable.');
-   d.head.appendChild(sheet);
-  }
-  if(!d.getElementById('th-navigation-swap-loader')){
-   const layout=d.createElement('script');
-   layout.id='th-navigation-swap-loader';
-   layout.src='/transhelper-navigation-swap.js?v=prism-1';
-   layout.onerror=()=>console.warn('Navigation swap unavailable; original layout remains usable.');
-   d.head.appendChild(layout);
-  }
   if(!d.getElementById('th-header-layout-loader')){
    const layout=d.createElement('script');
    layout.id='th-header-layout-loader';
    layout.src='/transhelper-header-layout.js?v=4';
    layout.onerror=()=>console.warn('Optional header layout unavailable; original controls remain available.');
    d.head.appendChild(layout);
-  }
-  if(!d.getElementById('th-sidebar-context-style')){
-   const sheet=d.createElement('link');sheet.rel='stylesheet';
-   sheet.id='th-sidebar-context-style';
-   sheet.href='/transhelper-sidebar-context.css?v=4';
-   d.head.appendChild(sheet);
-  }
-  if(!d.getElementById('th-sidebar-context-loader')){
-   const script=d.createElement('script');
-   script.id='th-sidebar-context-loader';
-   script.src='/transhelper-sidebar-context.js?v=2';
-   script.onerror=()=>console.warn('Sidebar context enhancement unavailable.');
-   d.head.appendChild(script);
-  }
-  // Last, isolated visual polish. No listeners or state changes.
-  if(!d.getElementById('th-experience-style')){
-   const visual=d.createElement('link');
-   visual.id='th-experience-style';visual.rel='stylesheet';
-   visual.href='/transhelper-experience.css?v=3';
-   d.head.appendChild(visual);
   }
   if(!d.getElementById('tw-week8-safety-loader')){
    const enhancement=d.createElement('script');
@@ -261,6 +199,7 @@ function showFailure(label){
 function revealWorkspace(){
  const state=app.contentDocument?.documentElement?.dataset.workspaceState;
  if(state==='ready'){
+  if(!app.contentDocument.body.classList.contains('atelier')||!app.contentWindow.getComputedStyle(app.contentDocument.body).getPropertyValue('--studio-ready').trim()){showFailure('工作台界面未能加载，请刷新重试。');return;}
   clearTimeout(startupTimer);
   if(!status.hidden){
    const auto=document.createElement('script');auto.src='/tw-cloud-auto-backup.js?v=1';auto.defer=true;auto.onerror=()=>console.warn('Cloud auto-backup helper unavailable; manual backup remains accessible.');document.head.appendChild(auto);
@@ -281,8 +220,7 @@ const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可
 window.thWorkspaceSession=window.thWorkspaceOpen();
 window.thWorkspaceSession.catch(()=>{});
 const start=new URLSearchParams(location.search).get('start');
-app.addEventListener("load",()=>{const d=app.contentDocument;if(!d?.querySelector(".app"))return;const l=d.createElement("link");l.rel="stylesheet";l.href="/studio.css";l.onload=()=>{const s=d.createElement("script");s.src="/studio.js";d.head.append(s)};d.head.append(l)});
-app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');
+app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start+'&ui=3':'?ui=3');
 })();
 </script>
 </body>

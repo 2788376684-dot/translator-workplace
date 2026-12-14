@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),app=q('.app');
-if(!app||q('.studio-head'))return;
+if(!app||!q('.studio-head'))return;
 const icons={
  openSettings:['项目设置','M4 7h16M4 17h16M9 4v6m6 4v6'],
  importBackup:['导入项目','M3 7V5h7l2 2h9v13H3V7M12 10v7m-3-3 3 3 3-3'],
@@ -20,21 +20,7 @@ function icon(el,key){
 function mount(){
  const flow=q('#th-top-flow'),side=q('.sidebar');
  if(!flow||!side)return;
- wait.disconnect();
- const head=document.createElement('header');head.className='studio-head';
- head.innerHTML='<div class="studio-project"></div><div class="studio-steps"></div><div class="studio-status"></div>';
- q('.content').prepend(head);
- const project=q('.project-control'),status=q('#th-ai-state-row');
- q('.studio-project').append(project);
- q('.studio-steps').append(flow,q('#specialWorkflow'));
- q('.studio-status').append(q('#saveIndicator'),q('#modeTop'),q('#workflowModeSwitch'));
- const cloud=q('#workspaceCloud');
- side.append(cloud);
- status.hidden=true;
- for(const [i,x] of [...flow.children].entries()){
-  const label=x.querySelector('span:nth-child(2)');
-  if(label){x.title=label.textContent;label.textContent=['准备','翻译','审校','交付'][i]}
- }
+ const head=q('.studio-head');
  const ribbon=document.createElementNS('http://www.w3.org/2000/svg','svg');
  ribbon.setAttribute('aria-hidden','true');ribbon.setAttribute('viewBox','0 0 900 60');ribbon.setAttribute('preserveAspectRatio','none');
  ribbon.innerHTML='<defs><linearGradient id="silk"><stop stop-color="#90e0cd" stop-opacity="0"/><stop offset=".42" stop-color="#90e0cd"/><stop offset=".72" stop-color="#e5bd7d"/><stop offset="1" stop-color="#90e0cd" stop-opacity="0"/></linearGradient></defs>'+Array.from({length:17},(_,i)=>'<path d="M0 45 C260 '+(i*4-26)+' 330 '+(105-i*3)+' 505 35 S760 '+(i*5-48)+' 900 44" stroke="url(#silk)" fill="none" stroke-width=".65"/>').join('');
@@ -99,7 +85,7 @@ function mount(){
  document.addEventListener('th-ai-task-end',()=>app.classList.remove('thinking'));
  let pending=false;
  new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;refresh()})}}).observe(app,{childList:true,subtree:true});
- refresh();document.body.classList.add('atelier');
+ window.refreshStudio=refresh;refresh();document.body.classList.add('atelier');
 }
-const wait=new MutationObserver(mount);wait.observe(app,{childList:true,subtree:true});mount();
+mount();
 })();
