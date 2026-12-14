@@ -23,6 +23,7 @@ function notify(value){
  clearTimeout(messageHandle);messageHandle=setTimeout(()=>{message.hidden=true},4200);
 }
 function setOpen(open){
+ collapseSizes();
  menu.hidden=!open;dock.classList.toggle('th-quick-open',open);
  trigger.setAttribute('aria-expanded',String(open));
  trigger.setAttribute('aria-label',open?'收起视图选项':'展开视图选项');
@@ -58,23 +59,42 @@ const focus=action('进入专注编辑',svg('<path d="M8 3H4a1 1 0 0 0-1 1v4m13-
  focus.querySelector('span:last-child').textContent=enabled?'退出专注编辑':'进入专注编辑';
  notify(enabled?'已收起侧栏。再次点击可恢复。':'已恢复完整工作台。');
 });
-const reader=D.createElement('select');
-reader.className='th-quick-action size-picker';reader.setAttribute('aria-label','阅读字号');
-const sizes={特大:25,大:21,标准:17,小:15,特小:13};
-for(const name of Object.keys(sizes))reader.add(new Option('字号 · '+name,name));
-reader.value='标准';
-reader.onchange=()=>{
- D.body.style.setProperty('--reading',sizes[reader.value]+'px');
- D.body.dataset.reading=reader.value;
- setOpen(false);
+const reader=D.createElement('button');
+reader.type='button';reader.className='th-quick-action';reader.id='readingSize';
+reader.innerHTML='<span class="th-quick-action-icon" aria-hidden="true">'+svg('<path d="M2 5h13M8.5 5v14M14 10h8m-4 0v9"/>')+'</span><span>阅读字号</span><span class="current-size">标准</span>'+svg('<path d="m8 5 7 7-7 7"/>');
+const choices=D.createElement('div');choices.id='readingChoices';choices.hidden=true;
+choices.setAttribute('role','group');choices.setAttribute('aria-label','阅读字号');
+reader.setAttribute('aria-controls',choices.id);
+const siblings=[...menu.children];
+function collapseSizes(){
+ choices.hidden=true;reader.setAttribute('aria-expanded','false');
+ siblings.forEach(el=>el.classList.remove('size-away'));
+}
+collapseSizes();
+reader.onclick=()=>{
+ if(!choices.hidden){collapseSizes();reader.focus();return}
+ siblings.forEach(el=>el.classList.add('size-away'));
+ choices.hidden=false;reader.setAttribute('aria-expanded','true');
+ choices.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 };
-menu.append(reader);
+for(const [name,px] of Object.entries({特大:25,大:21,标准:17,小:15,特小:13})){
+ const item=D.createElement('button');item.type='button';item.className='th-quick-action';item.textContent=name;
+ item.setAttribute('aria-pressed',String(name==='标准'));
+ item.onclick=()=>{
+  D.body.style.setProperty('--reading',px+'px');D.body.dataset.reading=name;
+  reader.querySelector('.current-size').textContent=name;
+  for(const el of choices.children)el.setAttribute('aria-pressed',String(el===item));
+  setOpen(false);
+ };
+ choices.append(item);
+}
+menu.append(reader,choices);
 D.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return;
  if(e.code==='KeyF'){
   e.preventDefault();focus.click();
  }else if(e.code==='KeyR'){
-  e.preventDefault();setOpen(true);reader.focus();
+  if(!reader.hidden){e.preventDefault();setOpen(true);reader.click()}
  }
 });
 function refresh(){
@@ -88,9 +108,9 @@ function refresh(){
 }
 trigger.addEventListener('click',()=>{refresh();setOpen(menu.hidden);});
 D.addEventListener('pointerdown',e=>{
- if(!menu.hidden&&!dock.contains(e.target)){menu.hidden=true;dock.classList.remove('th-quick-open');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label','展开视图选项');}
+ if(!menu.hidden&&!dock.contains(e.target)){collapseSizes();menu.hidden=true;dock.classList.remove('th-quick-open');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label','展开视图选项');}
 },true);
-D.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();setOpen(false);}});
+D.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();if(!choices.hidden){collapseSizes();reader.focus()}else setOpen(false);}});
 dock.append(message,menu,trigger);D.body.append(dock);
 D.documentElement.classList.add('th-quick-dock-ready');
 const observer=new MutationObserver(refresh);

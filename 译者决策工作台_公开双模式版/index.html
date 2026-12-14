@@ -135,7 +135,7 @@ function show(){
   if(!d.getElementById('transhelper-ai-progress-loader')){
    const progress=d.createElement('script');
    progress.id='transhelper-ai-progress-loader';
-   progress.src='/transhelper-ai-progress.js?v=task-end';
+   progress.src='/transhelper-ai-progress.js?v=task-2';
    progress.onerror=()=>console.warn('AI progress display unavailable; original AI actions remain operational.');
    d.head.appendChild(progress);
   }
@@ -149,7 +149,7 @@ function show(){
   if(!d.getElementById('transhelper-quick-actions-loader')){
    const quick=d.createElement('script');
    quick.id='transhelper-quick-actions-loader';
-   quick.src='/transhelper-quick-actions.js?v=brief-3';
+   quick.src='/transhelper-quick-actions.js?v=reading-5';
    quick.onerror=()=>console.warn('Quick actions unavailable; original AI and backup controls remain accessible.');
    d.head.appendChild(quick);
   }

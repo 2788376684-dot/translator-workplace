@@ -80,7 +80,7 @@
 <link id="th-project-settings-style" rel="stylesheet" href="/transhelper-project-settings.css?v=3">
 <link id="th-experience-style" rel="stylesheet" href="/transhelper-experience.css?v=3">
 <link rel="stylesheet" href="/studio.css?v=3">
-<link rel="stylesheet" href="/delivery.css?v=1">
+<link rel="stylesheet" href="/delivery.css?v=2">
 <script defer src="/word-view.js"></script>
 <script defer src="/picture.js"></script>
 <script defer src="/studio.js?v=4"></script>
@@ -989,8 +989,19 @@ function chatHtml(s){return s.chat.length?s.chat.map(m=>`<div class="chat-item $
 function wordCount(t){return (String(t).match(/[\p{L}\p{N}]+/gu)||[]).length;}
 function qaStatus(s){return s.qa?'上次检查：'+s.qa.time:'尚未检查';}
 function numberTokens(t){return (String(t).match(/\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d{1,2}:\d{2}/g)||[]).map(x=>x.replace(/,/g,''));}
-function checkQA(s){const problems=[],src=numberTokens(s.source),trg=numberTokens(s.final),a=src.slice(),b=trg.slice();for(const v of a){let i=b.indexOf(v);if(i<0)problems.push('原文数字 '+v+' 未在终稿找到');else b.splice(i,1)}for(const v of b)problems.push('终稿有额外数字 '+v+'，请确认');for(const t of proj().terms){if(!norm(s.source).includes(norm(t.source)))continue;if(!t.targets.some(x=>norm(s.final).includes(norm(x))))problems.push(`术语「${t.source}」未命中指定译法（${t.targets.join(' / ')}）`);}if(!s.final.trim())problems.push('终稿为空');return {time:time(),problems,fingerprint:JSON.stringify([s.source,s.final,proj().terms])};}
-function renderQAInline(){const s=seg(),q=s.qa;if(!q)return;const stale=q.fingerprint!==JSON.stringify([s.source,s.final,proj().terms]);$('qaStatus').textContent=stale?'文本或术语已变更，需重跑':q.problems.length?`${q.problems.length} 条待核对`:'规则未发现字面异常';$('qaContainer').innerHTML=`<div class="qa-layout">${panel('检查结果',`<div class="pane-content qa-list">${stale?'<div class="qa-item">旧检查结果已失效。</div>':q.problems.length?q.problems.map(t=>`<div class="qa-item">${E(t)}</div>`).join(''):'<div class="qa-item ok">当前数字与术语规则未发现字面差异。仍需人工核对语义、分母及逻辑。</div>'}</div>`)}${panel('检查边界',`<div class="pane-content"><p class="panel-note">自动规则只比较数字形式及已配置术语。不能证明翻译准确、论证可靠或适合交付。</p><button class="btn small" id="settingsFromQA">调整术语</button></div>`)}</div>`;$('settingsFromQA').onclick=()=>openSettings();}
+function punctuationIssues(text,lang){
+ const issues=[];
+ if(!['中文','英语'].includes(lang))return issues;
+ const prose=text.replace(/`[^`]*`|https?:\/\/\S+|\b[\w.+-]+@[\w.-]+|\{[^{}]*\}/gu,'');
+ if(lang==='中文'&&/[\u3400-\u9fff][,;:!?]|[\u3400-\u9fff]\.(?=\s|$|[\u3400-\u9fff])|[\u3400-\u9fff]"[^"\n]+"|"(?:[\u3400-\u9fff][^"\n]*)"/u.test(prose))issues.push('请核对中文正文中的半角标点和直引号，中文引文通常使用“…”或‘…’。');
+ if(lang==='英语'&&/[a-zA-Z][，。；：！？、]|[，。；：！？、][a-zA-Z]/u.test(prose))issues.push('请核对英文正文中与英文单词相邻的中文标点。');
+ let depth=0;
+ for(const c of prose){if(c==='“')depth++;if(c==='”'&&--depth<0)break}
+ if(depth)issues.push('弯双引号未成对，请结合上下文核对。');
+ return issues;
+}
+function checkQA(s){const problems=punctuationIssues(s.final,proj().targetLang),src=numberTokens(s.source),trg=numberTokens(s.final),a=src.slice(),b=trg.slice();for(const v of a){let i=b.indexOf(v);if(i<0)problems.push('原文数字 '+v+' 未在终稿找到');else b.splice(i,1)}for(const v of b)problems.push('终稿有额外数字 '+v+'，请确认');for(const t of proj().terms){if(!norm(s.source).includes(norm(t.source)))continue;if(!t.targets.some(x=>norm(s.final).includes(norm(x))))problems.push(`术语「${t.source}」未命中指定译法（${t.targets.join(' / ')}）`);}if(!s.final.trim())problems.push('终稿为空');return {time:time(),problems,fingerprint:JSON.stringify([s.source,s.final,proj().terms,proj().targetLang])};}
+function renderQAInline(){const s=seg(),q=s.qa;if(!q)return;const stale=q.fingerprint!==JSON.stringify([s.source,s.final,proj().terms,proj().targetLang]);$('qaStatus').textContent=stale?'文本或术语已变更，需重跑':q.problems.length?`${q.problems.length} 条待核对`:'规则未发现字面异常';$('qaContainer').innerHTML=`<div class="qa-layout">${panel('检查结果',`<div class="pane-content qa-list">${stale?'<div class="qa-item">旧检查结果已失效。</div>':q.problems.length?q.problems.map(t=>`<div class="qa-item">${E(t)}</div>`).join(''):'<div class="qa-item ok">当前数字与术语规则未发现字面差异。仍需人工核对语义、分母及逻辑。</div>'}</div>`)}${panel('检查边界',`<div class="pane-content"><p class="panel-note">自动规则只比较数字形式及已配置术语。不能证明翻译准确、论证可靠或适合交付。</p><button class="btn small" id="settingsFromQA">调整术语</button></div>`)}</div>`;$('settingsFromQA').onclick=()=>openSettings();}
 function renderHistoryInline(){const s=seg();$('historyContainer').innerHTML=panel('终稿版本',`<div class="pane-content history-list">${s.history.length?[...s.history].reverse().map((h,i)=>`<div class="history-row"><span>${E(h.at||'')} · ${E(h.why||'存档')} · ${E(h.text.slice(0,90))}</span><button class="btn small" data-restore="${s.history.length-i-1}">恢复</button></div>`).join(''):'<div class="muted">暂无历史版本</div>'}</div>`);$('historyContainer').querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>{const h=s.history[+b.dataset.restore];if(!h||!confirm('恢复历史版本？当前终稿将自动保存至历史。'))return;if(s.final.trim())s.history.push({text:s.final,at:time(),why:'恢复前'});s.final=h.text;s.finalConfirmed=false;s.qa=null;persist();draw();});}
 let exportVisible=false;
 function showExport(){if(proj().kind==='parameter')return showParamExport();const p=proj();if(!canDeliver(p))return;const missing=p.segments.filter(s=>!String(s.final||'').trim());const content=p.segments.map(s=>s.final||'[待完成]').join('\n\n');$('stageContent').innerHTML=`<div class="summary-panel"><div><strong>交付导出</strong><div><small>${missing.length?`仍有 ${missing.length} 段未完成，允许导出工作稿并明确标记`:'全部段落已有终稿，请确认后导出'}</small></div></div><button class="btn" id="returnFinal">返回编辑</button></div><section class="pane"><header class="pane-top"><strong>导出格式</strong><span class="meta">不包含 API 密钥</span></header><div class="pane-content"><div class="export-row"><button class="btn primary" data-export="docx">Word 文档</button><button class="btn" data-export="txt">纯文本 TXT</button><button class="btn" data-export="csv">中英对照 CSV</button><button class="btn" data-export="html">阅读版 HTML</button><button class="btn" data-export="json">项目备份 JSON</button></div><p class="muted">Word 和 TXT 输出终稿；CSV 同时包含原文、初稿、二稿与终稿，便于留痕；JSON 保留工作历史。</p></div></section><div class="export-pane"><h3>${E(p.title)} · 内容预览</h3><div class="export-preview">${E(content)}</div></div>`;$('returnFinal').onclick=()=>draw();document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>exportFile(b.dataset.export));exportVisible=true;}
@@ -1078,6 +1089,11 @@ async function api(messages,temperature=.25,evidenceTargets,onEvidence){
  const brief=evidenceTargets!==false?TWTranslationPrep.briefMessage(p):null;
  if(brief)messages=[...messages,brief];
  if((p.audience||p.purpose||p.tone||p.instructions)&&evidenceTargets!==false)messages=[{role:'system',content:'项目任务书。以下字段仅限定受众、用途及文体，保持任务要求的输出格式。'+JSON.stringify({audience:p.audience,purpose:p.purpose,style:p.tone,requirements:p.instructions}).slice(0,1800)},...messages];
+ if(evidenceTargets!==false){
+  const punctuation='译文标点按目标语言及项目指定体例处理。中文正文使用全角标点（，。；：？！）、成对双引号“…”及内层单引号‘…’，省略号……，破折号——。英文正文使用英文逗号、句点、分号、冒号、问号和感叹号，按英文规则留空格。英文排印可用弯引号 “…” 或直引号 "..."，遵循指定英美体例并保持一致，区分撇号、引号与英寸符号。保留代码、网址、数值、逐字引文和占位符的原有符号。上述规则只用于自然语言译文，不改动 JSON 语法。';
+  const first=messages[0];
+  messages=first?.role==='system'?[{...first,content:first.content+'\n'+punctuation},...messages.slice(1)]:[{role:'system',content:punctuation},...messages];
+ }
  const parallel=evidenceTargets===false?[]:TWTranslationPrep.evidence(p,state.knowledgeLibraries||[],window.TWKnowledge);
  if(knowledge&&evidenceTargets!==false&&(p.knowledgeIds?.length||parallel.length)){
   const entries=evidenceTargets??knowledgeTargets(p).slice(0,1);

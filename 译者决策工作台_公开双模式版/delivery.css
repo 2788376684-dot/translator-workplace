@@ -1,7 +1,6 @@
 @layer studio {
 body.atelier[data-reading] .text-workspace .main #stageContent :is(.editor-text,.readbox,.source-ref>div,.tw-diff,.tw-diff *,.panel-note,.chat-item,.agent-finding dd,#sentenceCustom,#translatorReason,#reviewPrompt,#draftPrompt),
 body.atelier[data-reading] :is(#agentExecution li,#agentExecution dd,#agentExecution li summary,#stageAIChat .chat-item,#stageAIInput){font-size:var(--reading)!important;line-height:1.75!important}
-.atelier #thQuickMenu select.size-picker{appearance:auto!important;display:block!important;width:100%!important;background:#edf4ef!important;color:#184b43!important;border:0!important;cursor:pointer!important;padding:10px!important;font:14px inherit}
 .atelier .text-workspace .main:has(>#agentExecution[open]:not([hidden])){display:block!important}
 .atelier .text-workspace .main:has(>#agentExecution[open]:not([hidden]))>:is(.workgrid,#knowledgeEvidence,.stagebar){display:none!important}
 .atelier .text-workspace .main #agentExecution[open]:not([hidden]){width:100%!important;max-width:1120px!important;margin:0 auto!important;padding:24px 0!important;background:transparent!important}
@@ -71,5 +70,28 @@ body.atelier[data-reading] :is(#agentExecution li,#agentExecution dd,#agentExecu
 .atelier #editWordText{padding:20px!important;width:min(650px,92vw)!important;background:#fafaf7!important}
 .atelier #editWordText textarea{display:block;width:100%;height:40vh;font:12pt/1.5 "Times New Roman",SimSun,serif!important}
 .atelier #pictureDesk .picTools label{margin:0!important;order:2}
-.atelier #thQuickMenu select.size-picker[hidden]{display:none!important}
+}
+@layer studio {
+.atelier #thQuickMenu,.atelier #thQuickMessage,.atelier #th-ai-progress{
+ background:#fbfcf8!important;border:1px solid #d1dfd7!important;border-radius:12px!important;
+ box-shadow:0 8px 30px #102e2517!important;color:#173e37!important
+}
+.atelier #thQuickMenu .th-quick-action{color:#213d36!important;font-size:13px!important;min-height:42px!important;border-radius:7px!important;gap:10px!important}
+.atelier #thQuickMenu .th-quick-action-icon{color:#487068!important}
+.atelier #thQuickMenu .th-quick-action:is(:hover,:focus-visible),.atelier #thQuickToggle:hover{background:#e7f0ea!important;color:#125c50!important}
+.atelier #thQuickMenu .size-away,.atelier #readingChoices[hidden]{display:none!important}
+.atelier #thQuickDock button:focus-visible{outline:2px solid #588d80!important;outline-offset:-2px!important}
+#readingSize .current-size{margin-left:auto;font-weight:400;color:#507069;font-size:12px}
+#readingSize>svg{width:14px;height:14px;color:#507069}
+#readingSize[aria-expanded=true]>svg{transform:rotate(180deg)}
+#readingChoices{border-top:1px solid #dce6df;padding-top:4px}
+.atelier #readingChoices button{padding-left:42px!important;justify-content:space-between!important}
+#readingChoices button[aria-pressed=true]:after{content:'✓';color:#146554}
+.atelier:has(#thQuickDock.th-quick-open) #th-ai-progress{visibility:hidden!important}
+.atelier #th-ai-progress{--signal:#227663;z-index:8501!important}
+.atelier #th-ai-progress[data-phase=error]{--signal:#aa4c35}
+.atelier #th-ai-progress .th-ai-progress-detail{color:#46645c!important}
+.atelier #th-ai-progress .th-ai-progress-track{background:#dcebe3!important}
+.atelier #th-ai-progress :is(.th-ai-progress-dot,.th-ai-progress-fill){background:var(--signal)!important;box-shadow:none!important}
+.atelier #th-ai-progress .th-ai-progress-close{background:transparent!important;color:#175c50!important;border:none!important}
 }

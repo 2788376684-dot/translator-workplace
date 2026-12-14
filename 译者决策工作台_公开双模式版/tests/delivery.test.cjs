@@ -28,3 +28,12 @@ test('vision endpoint accepts only inline JPEGs with server-controlled prompts',
  assert.equal(res.code,200);assert.equal(sent.messages[0].content[1].image_url.url,req.body.image);
  assert.match(sent.messages[0].content[0].text,/抄录/);
 });
+test('quotation checks distinguish prose from code, URLs, measurements and English curly quotes',()=>{
+ const page=require('node:fs').readFileSync(require('node:path').join(__dirname,'../atelier-core.html'),'utf8');
+ const issues=require('node:vm').runInNewContext('('+page.slice(page.indexOf('function punctuationIssues('),page.indexOf('function checkQA(s)'))+')');
+ for(const s of ['He said, “It’s fine.”','A 12" screen.','Visit https://example.org/abc，def','`a，b`'])assert.equal(issues(s,'英语').length,0);
+ assert.equal(issues('他说：“音乐很好。”','中文').length,0);
+ assert.ok(issues('他说,"音乐很好"','中文').length);
+ assert.ok(issues('Hello，world。','英语').length);
+ assert.ok(issues('“Hello','英语').length);
+});

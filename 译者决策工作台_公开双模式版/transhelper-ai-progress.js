@@ -62,7 +62,7 @@ function start(label,waiting=true){
  clearTimers();
  active={id:++serial,label:labelFor(label),targetSentences:D.querySelectorAll?.('[data-sentence-jump]')?.length||0,started:Date.now(),requests:0,replies:0,
   inflight:0,failures:0,networkSeen:false,latestError:''};
- setPhase('starting','正在准备请求…');
+ setPhase('starting','正在准备请求……');
  if(waiting){
   const id=active.id;
   launchTimer=window.setTimeout(()=>{
@@ -140,7 +140,7 @@ function watch(win){
    if(result?.ok)task.replies++;
    else{task.failures++;task.latestError='HTTP '+(result?.status??'未知');}
    if(task.inflight)updateRunning();
-   else if(result?.ok){setPhase('checking','已收到回复，正在整理结果…');scheduleEnd(task);}
+   else if(result?.ok){setPhase('checking','已收到回复，正在整理结果……');scheduleEnd(task);}
    else scheduleEnd(task);
    return result;
   },err=>{
