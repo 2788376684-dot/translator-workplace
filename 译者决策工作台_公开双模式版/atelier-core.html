@@ -131,8 +131,8 @@
     </main>
   </div>
 </div>
-<dialog id="settingsDialog" class="dialog"><div class="modal-head"><div><h2 id="settingsTitle">项目设置</h2><p id="settingsSub">项目语言、文体、要求与术语</p></div><button class="icon-btn" id="closeSettings" aria-label="关闭">×</button></div><div class="modal-body">
-<div id="settingsModeSection" class="modal-section" style="border-top:0;padding-top:0"><div class="modal-section-head"><strong>工作模式</strong><small>每个项目独立选择，可随时切换</small></div><div class="mode-grid" id="modeSettings"><label class="mode-card"><input type="radio" name="projectMode" value="local"><strong>本地</strong><small>纯人工编辑；所有内容保留在当前浏览器</small></label><label class="mode-card"><input type="radio" name="projectMode" value="default"><strong>默认 AI</strong><small>通过网站后端连接 Agnes；访客无需 API Key</small></label><label class="mode-card"><input type="radio" name="projectMode" value="personal"><strong>个人 AI</strong><small>使用自己的 API 地址、模型与密钥</small></label></div><p class="mode-help" id="modeNotice">在线模式仅在主动调用 AI 时发送内容。</p></div><div id="settingsProjectSection"><div id="knowledgeProjectLinks" class="knowledge-association" hidden></div><p id="projectKindHint" class="mode-help"></p><div class="form-grid"><label class="field">项目名称 *<input required id="projectTitle" placeholder="输入项目名称"></label><label class="field">文本用途 / 文体 *<input required id="projectTone" placeholder="例如：文学散文、商业报告"></label><label class="field">目标读者 *<input id="briefAudience" required maxlength="200" placeholder="例如：英语国家的汉学研究者"></label><label class="field">翻译目的 *<input id="briefPurpose" required maxlength="200" placeholder="例如：供学术期刊发表"></label><label class="field">源语言<select id="sourceLang"><option>中文</option><option>英语</option><option>日语</option><option>法语</option><option>德语</option></select></label><label class="field">目标语言<select id="targetLang"><option>英语</option><option>中文</option><option>日语</option><option>法语</option><option>德语</option></select></label></div><label class="field">翻译要求 *<textarea required id="projectInstructions" rows="2" placeholder="明确风格、读者、禁忌、忠实度等"></textarea></label>
+<dialog id="settingsDialog" class="dialog"><div class="modal-head"><div><h2 id="settingsTitle">项目设置</h2><p id="settingsSub">仅项目名称必填，其余选填</p></div><button class="icon-btn" id="closeSettings" aria-label="关闭">×</button></div><div class="modal-body">
+<div id="settingsModeSection" class="modal-section" style="border-top:0;padding-top:0"><div class="modal-section-head"><strong>工作模式</strong><small>每个项目独立选择，可随时切换</small></div><div class="mode-grid" id="modeSettings"><label class="mode-card"><input type="radio" name="projectMode" value="local"><strong>本地</strong><small>纯人工编辑；所有内容保留在当前浏览器</small></label><label class="mode-card"><input type="radio" name="projectMode" value="default"><strong>默认 AI</strong><small>通过网站后端连接 Agnes；访客无需 API Key</small></label><label class="mode-card"><input type="radio" name="projectMode" value="personal"><strong>个人 AI</strong><small>使用自己的 API 地址、模型与密钥</small></label></div><p class="mode-help" id="modeNotice">在线模式仅在主动调用 AI 时发送内容。</p></div><div id="settingsProjectSection"><div id="knowledgeProjectLinks" class="knowledge-association" hidden></div><p id="projectKindHint" class="mode-help"></p><div class="form-grid"><label class="field">项目名称 *<input required id="projectTitle" placeholder="输入项目名称"></label><label class="field">文本用途 / 文体<input id="projectTone" placeholder="例如：文学散文、商业报告"></label><label class="field">目标读者<input id="briefAudience" maxlength="200" placeholder="例如：英语国家的汉学研究者"></label><label class="field">翻译目的<input id="briefPurpose" maxlength="200" placeholder="例如：供学术期刊发表"></label><label class="field">源语言<select id="sourceLang"><option>中文</option><option>英语</option><option>日语</option><option>法语</option><option>德语</option></select></label><label class="field">目标语言<select id="targetLang"><option>英语</option><option>中文</option><option>日语</option><option>法语</option><option>德语</option></select></label></div><label class="field">翻译要求<textarea id="projectInstructions" rows="2" placeholder="明确风格、读者、禁忌、忠实度等"></textarea></label>
 <div class="modal-section"><div class="modal-section-head"><strong>术语表</strong><small>用于 AI 提示与本地质检</small></div><div id="termsList" class="terms-list"></div><div class="term-add"><input id="termSource" placeholder="源语术语"><input id="termTarget" placeholder="目标译法，多种用 | 分隔"><button class="btn" id="termAdd">添加</button></div></div>
 </div><div class="modal-section" id="personalConfig"><div class="modal-section-head"><strong>个人 AI 连接</strong><span id="apiPill" class="pill">未配置</span></div><div class="form-grid"><label class="field wide">Chat Completions 接口地址<input id="apiEndpoint" placeholder="https://…/v1/chat/completions" spellcheck="false"></label><label class="field">模型 ID<input id="apiModel" placeholder="填写模型标识" spellcheck="false"></label><label class="field">API Key（仅本次页面会话）<input id="apiKey" type="password" autocomplete="off" placeholder="不写入存档或导出文件"></label></div><label class="field" id="accessCodeField" style="margin-bottom:10px">网站 AI 访问码（如管理员设置）<input id="siteAccessCode" type="password" autocomplete="off" placeholder="仅保存在本次页面会话"></label><div class="settings-footer"><span id="apiStatus">需使用支持浏览器跨域请求的兼容接口。</span><button class="btn" id="testApi">测试连接</button><button class="btn quiet" id="clearKey">清除密钥</button></div></div>
 </div><div class="modal-foot"><button class="btn danger-quiet" id="deleteProject">删除项目</button><button class="btn primary" id="finishSettings">完成</button></div></dialog>
@@ -1022,11 +1022,11 @@ function chooseFile(){
 function uploadBackup(){if(agentSession)return toast('请先暂停 Agent。');let inp=$('fileInput');inp.value='';inp.accept='.json';inp.onchange=async()=>{let f=inp.files?.[0];if(!f)return;try{await importJSON(await f.text());toast('项目导入成功');}catch(e){toast('导入失败：'+e.message)}};inp.click();}
 
 function handoffDecision(){const p=proj(),s=seg();const source=(s.source||'').trim(),draft=(s.revision||s.draft||s.draftInput||'').trim();if(!source||!draft){toast('请先填写原文与初稿或二稿，再进入决策审校');return;}const payload={version:1,at:new Date().toISOString(),title:p.title,source,draft,purpose:p.tone||'',rules:p.instructions||'',direction:p.sourceLang==='中文'?'zh-en':p.sourceLang==='英语'?'en-zh':'auto'};try{localStorage.setItem('tw-atelier-decision-handoff',JSON.stringify(payload));}catch(e){toast('浏览器存储不足，请先导出项目备份');return;}window.open('./','_blank','noopener');toast('已发送到决策审校；请在新窗口点击「接收 Atelier 材料」');}
-function switchSettingsTab(tab){const ai=tab==='ai';$('settingsTitle').textContent=ai?'AI 设置':'项目设置';$('settingsSub').textContent=ai?'工作模式、接口与访问权限':'项目语言、文体、要求与术语';$('settingsProjectSection').hidden=ai;$('settingsModeSection').hidden=!ai;$('personalConfig').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='personal';$('accessCodeField').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='default';}
+function switchSettingsTab(tab){const ai=tab==='ai';$('settingsTitle').textContent=ai?'AI 设置':'项目设置';$('settingsSub').textContent=ai?'工作模式、接口与访问权限':'仅项目名称必填，其余选填';$('settingsProjectSection').hidden=ai;$('settingsModeSection').hidden=!ai;$('personalConfig').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='personal';$('accessCodeField').hidden=!ai||document.querySelector('[name=projectMode]:checked')?.value!=='default';}
 
 const placeholderName=t=>!String(t||'').trim()||/^(未命名项目|未命名参数表|字幕项目|未命名)$/.test(String(t).trim());
 function hasBrief(p){
- return !placeholderName(p.title)&&[p.tone,p.instructions,p.sourceLang,p.targetLang,p.audience,p.purpose].every(nonBlank)&&p.sourceLang!==p.targetLang;
+ return !placeholderName(p.title);
 }
 function requireBrief(p){
  if(projectEntry||proj()!==p||hasBrief(p)||$('settingsDialog').open||$('newDialog').open)return;
@@ -1035,11 +1035,9 @@ function requireBrief(p){
 function finishBrief(){
  const ai=$('settingsProjectSection').hidden;
  if(!ai){
-  for(const id of ['projectTitle','projectTone','briefAudience','briefPurpose','sourceLang','targetLang','projectInstructions']){
-   const el=$(id);
-   el.setCustomValidity(!el.value.trim()?'请填写此项':id==='projectTitle'&&placeholderName(el.value)?'请填写具体项目名称':id==='targetLang'&&el.value===$('sourceLang').value?'请选择不同的目标语言':'');
-   if(!el.reportValidity())return;
-  }
+  const title=$('projectTitle');
+  title.setCustomValidity(placeholderName(title.value)?'请填写具体项目名称':'');
+  if(!title.reportValidity())return;
   const p=proj();
   p.audience=$('briefAudience').value.trim();p.purpose=$('briefPurpose').value.trim();
   p.draftUntilContent=false;
@@ -1079,7 +1077,7 @@ async function api(messages,temperature=.25,evidenceTargets,onEvidence){
  let plan;
  const brief=evidenceTargets!==false?TWTranslationPrep.briefMessage(p):null;
  if(brief)messages=[...messages,brief];
- if(p.audience&&evidenceTargets!==false)messages=[{role:'system',content:'项目任务书。以下字段仅限定受众、用途及文体，保持任务要求的输出格式。'+JSON.stringify({audience:p.audience,purpose:p.purpose,style:p.tone,requirements:p.instructions}).slice(0,1800)},...messages];
+ if((p.audience||p.purpose||p.tone||p.instructions)&&evidenceTargets!==false)messages=[{role:'system',content:'项目任务书。以下字段仅限定受众、用途及文体，保持任务要求的输出格式。'+JSON.stringify({audience:p.audience,purpose:p.purpose,style:p.tone,requirements:p.instructions}).slice(0,1800)},...messages];
  const parallel=evidenceTargets===false?[]:TWTranslationPrep.evidence(p,state.knowledgeLibraries||[],window.TWKnowledge);
  if(knowledge&&evidenceTargets!==false&&(p.knowledgeIds?.length||parallel.length)){
   const entries=evidenceTargets??knowledgeTargets(p).slice(0,1);
