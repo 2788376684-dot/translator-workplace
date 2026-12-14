@@ -1,0 +1,29 @@
+@layer studio {
+body{background:#fafaf7!important;color:#273737!important;font:14px/1.55 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif!important}
+body :is(.panel,.statusrow,.fieldrow,.gridhint,.sourcebar,.controls,.details,.boundaries,.importbox,.celllabel,.bar,.titleline,#editor,#status){background:transparent!important;box-shadow:none!important;border-color:#dae3de!important;border-radius:0!important;color:#324944!important}
+body .panel{border:none!important}
+body .right{border-left:1px solid #d8e1dc!important}
+body .sourcepanel{background:#edf1ee!important}
+body .viewer{background-color:#d6dedb!important;background-image:radial-gradient(#a7b8b3 .7px,transparent .7px)!important;background-size:15px 15px!important;border:0!important;border-radius:4px!important}
+body :is(button,.btn){background:transparent!important;border-color:transparent!important;color:#236857!important;font-size:13px!important;box-shadow:none!important;border-radius:5px!important}
+body :is(button,.btn):hover{background:#d8e8df!important;color:#123d34!important}
+body :is(.primary,button.primary){background:#165d53!important;color:white!important}
+body :is(input:not([type=range]):not([type=checkbox]),select,textarea){border-radius:2px!important;border-color:#cddbd5!important;box-shadow:none!important}
+body :is(h2,h3){color:#223835!important;font-size:16px!important}
+body #status{border:none!important;font-size:13px!important;color:#40665d!important;border-top:1px solid #d8e1dc!important}
+body :focus-visible{outline:2px solid #579582!important}
+body #viewer{background-color:#dbe4e0!important}
+body .sourcebar .filebtn{color:#eafff8!important;background:#1b6058!important;border:none!important;border-radius:5px!important;padding:7px 12px!important}
+body .panel .tag{border:none!important;background:#e7efeb!important;color:#326356!important}
+body .sourcepanel #download-source{border:none!important;background:none!important}
+@media(max-width:740px){
+html,body{margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important}
+body .layout{display:block!important;min-width:0!important;padding:0!important;margin:0!important}
+body :is(.right,.panel,.sourcepanel,.statusrow,.sourcebar,.fieldrow,.bar,.gridhint,.controls){min-width:0!important;max-width:100%!important;width:auto!important;box-sizing:border-box!important;flex-wrap:wrap!important;overflow-wrap:anywhere!important}
+body .panel{padding:10px!important;overflow-x:auto!important}
+body .gridhint{display:block!important;font-size:12px!important}
+body .right{border:none!important}
+body .viewer{overflow:auto!important}
+}
+
+}

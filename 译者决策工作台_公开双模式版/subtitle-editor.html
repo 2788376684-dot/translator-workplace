@@ -48,7 +48,7 @@ body.embedded .wrap{height:auto;min-height:0}
 body.embedded .cues{max-height:560px}
 @media(max-width:620px){.tools{padding-inline:12px}.tool-group{grid-template-columns:1fr;gap:4px}.tool-group h2{line-height:20px}.tool-utilities .status{margin-inline-start:0}}
 
-</style><link rel="stylesheet" href="/transhelper-prism.css?v=neutral-1"></head><body class="prism-subtitle">
+</style><link rel="stylesheet" href="/transhelper-prism.css?v=neutral-1"><link rel="stylesheet" href="/studio-video.css"></head><body class="prism-subtitle">
 <header><div><h1>Transhelper · 字幕编辑器</h1></div><a href="/atelier.html">返回翻译工作台</a></header>
 <div class="tools">
 <section class="tool-group" aria-labelledby="subImport"><h2 id="subImport">导入</h2><div class="tool-controls">
@@ -64,7 +64,7 @@ body.embedded .cues{max-height:560px}
 <span class="status" id="status" role="status">已就绪</span>
 </div>
 </div>
-<main class="wrap"><section class="preview"><div class="placeholder" id="placeholder">导入本地视频或音频后可直接播放</div><div class="media-stage" id="mediaStage"><button type="button" class="fullscreen-stage-button" id="stageFullscreen" title="视频与字幕一起全屏">⛶ 字幕全屏</button><video id="video" controls playsinline preload="metadata"></video><div class="subtitle-overlay" id="subtitleOverlay" aria-live="off" hidden><div class="subtitle-line" id="subtitleFirst"></div><div class="subtitle-line secondary" id="subtitleSecond"></div></div></div><audio id="audio" controls preload="metadata"></audio><div id="audioCaption" class="audio-caption" hidden><div class="subtitle-overlay"><div class="subtitle-line" id="audioFirst"></div><div class="subtitle-line secondary" id="audioSecond"></div></div></div><div class="preview-mode"><label for="previewMode">字幕预览</label><select id="previewMode"><option value="both">双语（原文在上）</option><option value="source">仅原文</option><option value="target">仅译文</option></select><span id="previewHint">视频导出将使用当前预览语言</span></div><div class="subtitle-settings" aria-label="字幕显示设置"><label for="captionSize">字号 <input id="captionSize" type="range" min="12" max="32" step="1" value="16"><output id="captionSizeValue" for="captionSize">16 px</output></label><label for="captionPosition">距底部 <input id="captionPosition" type="range" min="4" max="45" step="1" value="9"><output id="captionPositionValue" for="captionPosition">9%</output></label><button type="button" id="resetCaptionStyle">恢复默认</button></div><div class="player-info" id="mediaInfo">媒体文件只在本机浏览器中使用，不上传服务器。</div><div class="timeline"><label for="seek">播放位置</label><input type="range" id="seek" min="0" max="1000" value="0"><div class="player-info" id="clock">00:00.000 / 00:00.000</div></div></section><section class="editor"><div class="editor-head"><strong>原文 / 译文对照</strong><div class="editor-actions"><span id="count">0 条字幕</span><button id="add">＋ 添加字幕</button></div></div><div id="cues" class="cues"></div></section></main><footer>自动保存字幕文本和时间轴到本机浏览器。媒体文件受浏览器安全限制，刷新后需要重新选择；字幕与译文不会因此丢失。</footer>
+<main class="wrap"><section class="preview"><div class="placeholder" id="placeholder">导入本地视频或音频后可直接播放</div><div class="media-stage" id="mediaStage"><button type="button" class="fullscreen-stage-button" id="stageFullscreen" title="视频与字幕一起全屏">⛶ 字幕全屏</button><video id="video" controls playsinline preload="metadata"></video><div class="subtitle-overlay" id="subtitleOverlay" aria-live="off" hidden><div class="subtitle-line" id="subtitleFirst"></div><div class="subtitle-line secondary" id="subtitleSecond"></div></div></div><audio id="audio" controls preload="metadata"></audio><div id="audioCaption" class="audio-caption" hidden><div class="subtitle-overlay"><div class="subtitle-line" id="audioFirst"></div><div class="subtitle-line secondary" id="audioSecond"></div></div></div><div class="preview-mode"><label for="previewMode">字幕预览</label><select id="previewMode"><option value="both">双语（原文在上）</option><option value="source">仅原文</option><option value="target">仅译文</option></select><span id="previewHint">视频导出将使用当前预览语言</span></div><div class="subtitle-settings" aria-label="字幕显示设置"><label for="captionSize">字号 <input id="captionSize" type="range" min="12" max="32" step="1" value="16"><output id="captionSizeValue" for="captionSize">16 px</output></label><label for="captionPosition">距底部 <input id="captionPosition" type="range" min="4" max="45" step="1" value="9"><output id="captionPositionValue" for="captionPosition">9%</output></label><button type="button" id="resetCaptionStyle">恢复默认</button></div><div class="player-info" id="mediaInfo">媒体文件只在本机浏览器中使用，不上传服务器。</div><div class="timeline"><label for="seek">播放位置</label><canvas id="tracks" title="点击时间轴定位字幕" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="1000" value="0"><div class="player-info" id="clock">00:00.000 / 00:00.000</div></div></section><section class="editor"><div class="editor-head"><strong>原文 / 译文对照</strong><div class="editor-actions"><span id="count">0 条字幕</span><button id="add">＋ 添加字幕</button></div></div><div id="cues" class="cues"></div></section></main><footer>自动保存字幕文本和时间轴到本机浏览器。媒体文件受浏览器安全限制，刷新后需要重新选择；字幕与译文不会因此丢失。</footer>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),key='transhelper-standalone-subtitle-v1';let rows=[],active=-1,mediaURL=null,player=null,duration=0,dirtyTimer=null;
@@ -92,7 +92,7 @@ function save(){
  }
  try{localStorage.setItem(key,JSON.stringify(rows));setStatus('本地已保存')}catch(e){setStatus('本地空间不足，请导出工程备份')}
 }
-function schedule(){clearTimeout(dirtyTimer);dirtyTimer=setTimeout(save,250)}
+function schedule(){drawTracks();clearTimeout(dirtyTimer);dirtyTimer=setTimeout(save,250)}
 function parseSub(text){let blocks=text.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/),found=[];for(let b of blocks){let lines=b.split('\n'),at=lines.findIndex(s=>s.includes('-->'));if(at<0)continue;let ts=lines[at].split('-->'),a=parseTime(ts[0]),z=parseTime(ts[1].trim().split(/\s/)[0]);if(!Number.isFinite(a)||!Number.isFinite(z))continue;let payload=lines.slice(at+1).join('\n').trim();found.push(clean({start:a,end:z,source:payload,target:''}))}return found}
 function exportText(r,mode){
  const source=String(r.source||'').trim(),target=String(r.target||'').trim();
@@ -108,9 +108,9 @@ function emit(ext,mode=$('exportMode').value){
  return ext==='vtt'?'WEBVTT\n\n'+t+'\n':t+'\n';
 }
 function download(content,name,type='text/plain'){let blob=new Blob([content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function render(focus=false){updateSubtitlePreview();let el=$('cues');el.replaceChildren();$('count').textContent=rows.length+' 条字幕';if(!rows.length){let p=document.createElement('div');p.className='empty';p.textContent='暂无字幕。导入 SRT / VTT，或添加第一条字幕。';el.appendChild(p);return}
+function render(focus=false){drawTracks();updateSubtitlePreview();let el=$('cues');el.replaceChildren();$('count').textContent=rows.length+' 条字幕';if(!rows.length){let p=document.createElement('div');p.className='empty';p.textContent='暂无字幕。导入 SRT / VTT，或添加第一条字幕。';el.appendChild(p);return}
 rows.forEach((r,i)=>{let card=document.createElement('article');card.className='cue'+(i===active?' active':'');card.dataset.index=i;let label=document.createElement('div');label.className='num';label.textContent=String(i+1).padStart(2,'0');let fields=document.createElement('div');fields.className='fields';let times=document.createElement('div');times.className='times';for(const prop of ['start','end']){let input=document.createElement('input');input.value=fmt(r[prop]);input.title=prop==='start'?'开始时间':'结束时间';input.setAttribute('aria-label',prop==='start'?'开始时间':'结束时间');input.addEventListener('change',()=>{let t=parseTime(input.value);if(!Number.isFinite(t)){input.value=fmt(r[prop]);setStatus('时间格式错误，应为 00:00:00.000');return}r[prop]=t;if(r.end<r.start)r.end=r.start;input.value=fmt(r[prop]);schedule();render()});times.appendChild(input);if(prop==='start'){let sep=document.createElement('span');sep.textContent='—';times.appendChild(sep)}}fields.appendChild(times);
-for(const prop of ['source','target']){let label=document.createElement('label');label.textContent=prop==='source'?'原文':'译文';let area=document.createElement('textarea');area.value=r[prop];area.rows=2;area.setAttribute('aria-label',(prop==='source'?'原文':'译文')+(i+1));area.addEventListener('input',()=>{r[prop]=area.value;schedule();updateSubtitlePreview()});area.addEventListener('focus',()=>{active=i;document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('active',+e.dataset.index===i))});label.appendChild(area);fields.appendChild(label)}
+for(const prop of ['source','target']){let label=document.createElement('label');label.textContent=prop==='source'?'原文':'译文';let area=document.createElement('textarea');area.value=r[prop];area.rows=2;area.setAttribute('aria-label',(prop==='source'?'原文':'译文')+(i+1));area.addEventListener('input',()=>{r[prop]=area.value;schedule();updateSubtitlePreview()});area.addEventListener('focus',()=>{active=i;drawTracks();document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('active',+e.dataset.index===i))});label.appendChild(area);fields.appendChild(label)}
 let actions=document.createElement('div');actions.className='rowbtn';const btn=(text,fn)=>{let b=document.createElement('button');b.textContent=text;b.type='button';b.onclick=fn;actions.appendChild(b)};
 btn('定位播放',()=>{active=i;if(player){player.currentTime=r.start;player.play().catch(()=>{})}render()});btn('按播放位置设起点',()=>{if(!player)return;r.start=player.currentTime;r.end=Math.max(r.end,r.start);schedule();render()});btn('按播放位置设终点',()=>{if(!player)return;r.end=Math.max(r.start,player.currentTime);schedule();render()});btn('拆分字幕',()=>splitCue(i));btn('删除',()=>{rows.splice(i,1);active=Math.min(active,rows.length-1);schedule();render()});fields.appendChild(actions);card.append(label,fields);el.appendChild(card)});if(focus&&active>=0)el.querySelector('.cue.active')?.scrollIntoView({block:'nearest'})}
 
@@ -175,15 +175,68 @@ function updateSubtitlePreview(){
 }
 $('previewMode').addEventListener('change',e=>{try{localStorage.setItem('transhelper-subtitle-preview-mode',e.target.value)}catch(_){}updateSubtitlePreview()});
 try{$('previewMode').value=localStorage.getItem('transhelper-subtitle-preview-mode')||'both'}catch(_){}
-function bindMedia(file){if(!file)return;if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=URL.createObjectURL(file);const isAudio=file.type.startsWith('audio/')||/\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name);$('video').removeAttribute('src');$('audio').removeAttribute('src');$('video').style.display=isAudio?'none':'block';$('audio').style.display=isAudio?'block':'none';player=isAudio?$('audio'):$('video');player.src=mediaURL;player.load();$('placeholder').hidden=true;$('mediaInfo').textContent=file.name+' · 本地媒体';setStatus('媒体已载入，点击播放');player.onloadedmetadata=()=>{duration=Number.isFinite(player.duration)?player.duration:0;updateClock();setStatus('媒体已就绪')};player.onerror=()=>setStatus('播放失败：可能是 Safari 不支持该文件编码，请尝试 H.264 MP4 或 MP3');player.ontimeupdate=updateClock;player.ondurationchange=updateClock;player.onseeked=updateSubtitlePreview;updateSubtitlePreview()}
-function updateClock(){if(!player)return;updateSubtitlePreview();let current=player.currentTime||0;duration=Number.isFinite(player.duration)?player.duration:duration;$('clock').textContent=fmt(current)+' / '+fmt(duration);$('seek').value=duration?Math.min(1000,Math.round(current/duration*1000)):0;let n=rows.findIndex(r=>current>=r.start&&current<r.end);if(n!==-1&&n!==active){active=n;document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('active',+e.dataset.index===n))}}
+// Draw cue positions in media time. No audio leaves the device.
+const track=$('tracks'),pen=track.getContext('2d');
+document.querySelector('.wrap').append(track.closest('.timeline'));
+let peaks=null,trackEnd=0,paintFrame=0;
+function drawTracks(){
+ if(paintFrame||!pen)return;
+ paintFrame=requestAnimationFrame(()=>{
+  paintFrame=0;
+  const w=track.width=Math.max(1,Math.round(track.clientWidth*2)),h=track.height=140;
+  trackEnd=duration||rows.reduce((n,r)=>Math.max(n,r.end),0);
+  pen.fillStyle='#31494a';
+  for(let i=0;i<=60;i++)pen.fillRect(Math.round(w*i/60),0,1,i%5?6:15);
+  if(!trackEnd)return;
+  if(peaks){
+   pen.fillStyle='#73a89b';
+   peaks.forEach((y,i)=>pen.fillRect(w*i/peaks.length,61-38*y,Math.max(1,w/peaks.length),Math.max(1,76*y)));
+  }
+  rows.forEach((r,i)=>{
+   pen.fillStyle=i===active?'#c8f6e6':r.target?'#59968a':'#ac9460';
+   pen.fillRect(w*r.start/trackEnd,peaks?106:50,Math.max(2,w*(r.end-r.start)/trackEnd-3),peaks?24:40);
+  });
+  pen.fillStyle='#eac785';pen.fillRect((player?.currentTime||0)*w/trackEnd,0,3,h);
+ });
+}
+async function readWave(file){
+ const url=mediaURL;
+ if(!file||file.size>48*1024*1024||duration>900||!duration||!window.OfflineAudioContext)return;
+ try{
+  const data=await new OfflineAudioContext(1,1,8000).decodeAudioData(await file.arrayBuffer());
+  if(url!==mediaURL)return;
+  const samples=data.getChannelData(0),a=new Float32Array(1350);
+  for(let i=0;i<samples.length;i+=2){
+   const j=Math.floor(i*a.length/samples.length);a[j]=Math.max(a[j],Math.abs(samples[i]));
+  }
+  peaks=a;drawTracks();
+ }catch{ /* The browser may play a container it cannot decode separately. */ }
+}
+track.onclick=e=>{
+ if(!trackEnd)return;
+ const t=e.offsetX/track.clientWidth*trackEnd;
+ if(player)player.currentTime=t;
+ const i=rows.findIndex(r=>t>=r.start&&t<r.end);
+ if(i>=0){
+  active=i;
+  const list=$('cues');
+  for(const node of list.querySelectorAll('.cue'))node.classList.toggle('active',+node.dataset.index===i);
+  const node=list.querySelector('[data-index="'+i+'"]');
+  if(node)list.scrollTop+=node.getBoundingClientRect().top-list.getBoundingClientRect().top;
+ }
+ drawTracks();
+};
+window.addEventListener('resize',drawTracks);
+$('placeholder').onclick=()=>$('media').click();
+function bindMedia(file){if(!file)return;peaks=null;duration=0;drawTracks();if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=URL.createObjectURL(file);const isAudio=file.type.startsWith('audio/')||/\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name);$('video').removeAttribute('src');$('audio').removeAttribute('src');$('video').style.display=isAudio?'none':'block';$('audio').style.display=isAudio?'block':'none';player=isAudio?$('audio'):$('video');player.src=mediaURL;player.load();$('placeholder').hidden=true;$('mediaInfo').textContent=file.name+' · 本地媒体';setStatus('媒体已载入，点击播放');player.onloadedmetadata=()=>{duration=Number.isFinite(player.duration)?player.duration:0;updateClock();readWave(file);setStatus('媒体已就绪')};player.onerror=()=>setStatus('播放失败：可能是 Safari 不支持该文件编码，请尝试 H.264 MP4 或 MP3');player.ontimeupdate=updateClock;player.ondurationchange=updateClock;player.onseeked=updateSubtitlePreview;updateSubtitlePreview()}
+function updateClock(){drawTracks();if(!player)return;updateSubtitlePreview();let current=player.currentTime||0;duration=Number.isFinite(player.duration)?player.duration:duration;$('clock').textContent=fmt(current)+' / '+fmt(duration);$('seek').value=duration?Math.min(1000,Math.round(current/duration*1000)):0;let n=rows.findIndex(r=>current>=r.start&&current<r.end);if(n!==-1&&n!==active){active=n;document.querySelectorAll('.cue').forEach(e=>e.classList.toggle('active',+e.dataset.index===n))}}
 $('seek').oninput=()=>{if(player&&duration)player.currentTime=(+$('seek').value)/1000*duration};
 $('mediaBtn').onclick=()=>$('media').click();$('media').onchange=e=>{bindMedia(e.target.files[0]);if(embedded)save();};
 $('subsBtn').onclick=()=>$('subs').click();$('subs').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let parsed=parseSub(await f.text());if(!parsed.length)throw Error('未找到有效时间轴');if(rows.length&&!confirm('导入字幕将覆盖当前字幕文本，继续？'))return;rows=parsed;active=0;save();render();setStatus('已导入 '+rows.length+' 条字幕')}catch(err){setStatus('字幕导入失败：'+err.message)}e.target.value=''};
 $('add').onclick=()=>{let start=player?player.currentTime:rows.length?rows[rows.length-1].end:0;rows.push(clean({start,end:start+2,source:'',target:''}));active=rows.length-1;save();render(true)};
 $('exportSrt').onclick=()=>{if(!rows.length)return setStatus('尚无字幕可导出');const mode=$('exportMode').value;download(emit('srt',mode),'transhelper-'+mode+'.srt')};$('exportVtt').onclick=()=>{if(!rows.length)return setStatus('尚无字幕可导出');const mode=$('exportMode').value;download(emit('vtt',mode),'transhelper-'+mode+'.vtt')};$('backup').onclick=()=>download(JSON.stringify({format:'transhelper-subtitle-v1',cues:rows},null,2),'transhelper-subtitles.json','application/json');
 $('restoreBtn').onclick=()=>$('restore').click();$('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.cues))throw Error('文件缺少字幕记录');if(rows.length&&!confirm('恢复备份将覆盖当前字幕文本，继续？'))return;rows=x.cues.map(clean);if(new Set(rows.map(r=>r.id)).size!==rows.length)rows.forEach(r=>r.id=cueId());save();render();setStatus('已恢复 '+rows.length+' 条字幕')}catch(err){setStatus('备份读取失败：'+err.message)}e.target.value=''};
-$('clear').onclick=()=>{if(!confirm('清空全部字幕及本地保存的内容？媒体连接也将解除，此操作不可撤销。'))return;rows=[];active=-1;retainedMedia=null;$('media').value='';if(player){player.pause();player.removeAttribute('src');player.load()}if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;player=null;$('placeholder').hidden=false;$('video').style.display='none';$('audio').style.display='none';$('mediaInfo').textContent='媒体文件只在本机浏览器中使用，不上传服务器。';save();render();setStatus('已清空');updateSubtitlePreview()};
+$('clear').onclick=()=>{if(!confirm('清空全部字幕及本地保存的内容？媒体连接也将解除，此操作不可撤销。'))return;rows=[];active=-1;retainedMedia=null;$('media').value='';if(player){player.pause();player.removeAttribute('src');player.load()}if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;player=null;peaks=null;duration=0;$('placeholder').hidden=false;$('video').style.display='none';$('audio').style.display='none';$('mediaInfo').textContent='媒体文件只在本机浏览器中使用，不上传服务器。';save();render();setStatus('已清空');updateSubtitlePreview()};
 
 
 /* Export a caption-burned video locally when the browser supports canvas recording.

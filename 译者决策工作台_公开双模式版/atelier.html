@@ -281,6 +281,7 @@ const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可
 window.thWorkspaceSession=window.thWorkspaceOpen();
 window.thWorkspaceSession.catch(()=>{});
 const start=new URLSearchParams(location.search).get('start');
+app.addEventListener("load",()=>{const d=app.contentDocument;if(!d?.querySelector(".app"))return;const l=d.createElement("link");l.rel="stylesheet";l.href="/studio.css";l.onload=()=>{const s=d.createElement("script");s.src="/studio.js";d.head.append(s)};d.head.append(l)});
 app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start:'');
 })();
 </script>

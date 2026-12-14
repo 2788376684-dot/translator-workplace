@@ -421,7 +421,7 @@ function drawProjectChrome(p){
  app.classList.toggle('project-entry',projectEntry);
  const agentButton=$('workflowModeSwitch');
  agentButton.hidden=projectEntry||!isTextProject(p);
- agentButton.textContent=agentSession?.project===p?(agentSession.stop?'正在暂停 Agent':'当前请求后暂停 Agent'):p.agentWork?.state==='paused'||p.agentWork?.state==='failed'||p.agentWork?.state==='running'?'继续自动翻译':'自动翻译与审校';
+ agentButton.textContent=agentSession?.project===p?(agentSession.stop?'正在暂停 Agent':'当前请求后暂停 Agent'):p.agentWork?.state==='paused'||p.agentWork?.state==='failed'||p.agentWork?.state==='running'?'继续 Agent':'启动 Agent';
  drawAgentLog(p);
  $('videoBack').hidden=projectEntry||!p.videoMode;
  const localNav=$('specialWorkflow');

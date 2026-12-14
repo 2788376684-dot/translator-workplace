@@ -35,8 +35,19 @@ function renderLog(host,project,active,E){
   ${legacy.map(run=>`<details><summary>${E(run.startedAt)} · ${run.items?.length||0} 段</summary>
    ${(run.items||[]).map(item=>`<div class="agent-finding"><p>${E(item.source)}</p><p>${E(root.TWAgentEngine.translation(item)||item.draft)}</p>
     ${root.TWAgentEngine.issues(item).map(issue=>`<p>${E(issue.question)} ${E(issue.resolution)}</p>`).join('')}</div>`).join('')}</details>`).join('')}</details>`:'';
+ const segments=(project.segments||[]).filter(s=>s.source?.trim());
+ const decisions=segments.flatMap(s=>s.reviewDecisions||[]);
+ const checked=decisions.filter(r=>r.agentDecision);
+ const openRisks=checked.flatMap(r=>r.agentDecision.issues||[]).filter(i=>i.level==='high'&&!i.resolution);
+ const finished=segments.filter(s=>s.revision||s.final).length;
+ const progress=job&&segments.length?`<div class="studio-progress">
+  <span>二稿进度　${finished} / ${segments.length} 段</span>
+  <progress aria-label="二稿完成段落" value="${finished}" max="${segments.length}"></progress>
+  <span>Agent 已决策 ${checked.length} 句</span>
+  ${openRisks.length?`<small>待核实的高风险问题　${openRisks.length} 项</small>`:''}
+ </div>`:'';
  host.innerHTML=`<summary>Agent 日志${state?' · '+state:''}</summary>
-  ${job?.log?.length?`<ol>${job.log.slice().reverse().map((entry,index)=>{
+  ${progress}${job?.log?.length?`<ol>${job.log.slice().reverse().map((entry,index)=>{
    const key=String(job.log.length-index-1);
    const heading=`<time datetime="${E(entry.at)}">${E(new Date(entry.at).toLocaleTimeString('zh-CN',{hour12:false}))}</time><span>${E(entry.message)}</span>`;
    return entry.details?`<li class="agent-log-entry"><details data-agent-log="${key}"${opened.has(key)?' open':''}><summary>${heading}</summary>${detailsHtml(entry.details,E)}</details></li>`:`<li>${heading}</li>`;

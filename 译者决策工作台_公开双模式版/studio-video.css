@@ -1,0 +1,54 @@
+@layer studio {
+body.prism-subtitle{color-scheme:dark!important;background:#0d1a1e!important;color:#d7e5e3!important;font:14px/1.55 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif!important;--blue:#9bdcc9!important;--muted:#a0b5b2!important;--line:#273e41!important;accent-color:#93d9c4!important}
+body :is(.tools,.tool-group,.tool-utilities,.wrap,.preview,.editor,.editor-head,.cues,footer,header,.timeline,.cue,.preview-mode,.subtitle-settings){color:#dceae7!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+body .tools{display:flex!important;align-items:center!important;flex-wrap:wrap!important;padding:10px 24px!important;gap:8px 18px!important;border-bottom:1px solid #283a3e!important;position:relative!important;z-index:4!important}
+body .tool-group,body .tool-utilities,body .tool-controls{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important;padding:0!important}
+body .tool-utilities{margin-left:auto!important}
+body .tools h2{display:none!important}
+body :is(button,select,.tool-menu summary,.times input){border:0!important;background:transparent!important;box-shadow:none!important;color:#c4d6d3!important;border-radius:5px!important;padding:7px 9px!important;font-weight:500!important;font-size:13px!important;min-height:32px!important;cursor:pointer!important}
+body :is(button,select,.tool-menu summary):hover{background:#233b3c!important;color:#d4f5ed!important}
+body :is(button,select):disabled{opacity:.5!important}
+body option,body .tool-menu[open]>:not(summary){background:#192c30!important;color:#e1eeeb!important;border-color:#3b5455!important}
+body #mediaBtn{background:#b4e4d6!important;color:#103931!important;font-weight:600!important}
+body #translateAI,body #autoAll,body #add{color:#9ce4cd!important}
+body :is(.status,.empty,.player-info,#previewHint,#count,.num,.fields label,.preview-mode,.subtitle-settings,footer){color:#99b2ae!important;font-size:12px!important}
+body .wrap{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)!important;gap:0!important;margin:0!important;max-width:none!important;width:100%!important;padding:0!important;align-items:start!important}
+body .preview{padding:22px 24px!important;min-width:0!important}
+body .placeholder{background:radial-gradient(ellipse at 50% 100%,#152f32 0%,#091416 59%,#071012 95%)!important;color:#aac5be!important;aspect-ratio:16/9!important;height:auto!important;min-height:175px!important;max-height:46vh!important;border:0!important;border-radius:5px!important;cursor:pointer!important;font-size:14px!important}
+body .placeholder[hidden]{display:none!important}
+body .media-stage:not(:fullscreen) video{max-height:48vh!important}
+body .editor{border-left:1px solid #293c3e!important;padding:0!important}
+body .editor-head{padding:14px 20px!important;border-bottom:1px solid #293c3e!important}
+body .cues{max-height:calc(100vh - 200px)!important;min-height:300px!important;overflow:auto!important;padding:0!important}
+body .cue{padding:16px!important;border-bottom:1px solid #283d40!important;margin:0!important}
+body .cue.active{background:#163033!important;box-shadow:inset 2px 0 #9bdcc9!important}
+body .cue :is(input,textarea){background:#0b181c!important;border:1px solid #294044!important;border-radius:4px!important;color:#ecf6f3!important;box-shadow:none!important;font-size:14px!important}
+body .cue .times input{font:12px monospace!important;color:#a8d9cd!important}
+body .rowbtn button{font-size:12px!important;padding:3px 6px!important}
+body .timeline{margin:15px 0 0!important;padding:10px 0!important;border-top:1px solid #293f40!important}
+body #clock{font:12px monospace!important;color:#ade0d3!important}
+body #seek{width:100%!important}
+body #tracks{height:70px!important;width:100%!important;display:block!important;cursor:crosshair!important;background:#101f23!important}
+body .subtitle-settings,body .preview-mode{margin:8px 0 0!important;padding:0!important;flex-wrap:wrap!important}
+body :focus-visible{outline:2px solid #99daca!important}
+body footer{padding:10px 24px!important;border-top:1px solid #293c3e!important}
+@media(max-width:890px){body .wrap{grid-template-columns:minmax(0,1fr)!important}body .tools,body .preview{padding:10px!important}body .cues{max-height:none!important}body .tool-utilities{margin:0!important}body .editor{border:0!important}body .cue{padding:8px!important}body .cue .times{flex-wrap:wrap!important}body .cue .fields{min-width:0!important}}
+body .timeline{grid-column:1/-1!important;margin:0!important;padding:12px 24px!important;display:grid!important;grid-template-columns:1fr auto!important;gap:4px!important;align-items:center!important}
+body #clock{grid-column:2!important;grid-row:1!important}
+body :is(#tracks,#seek){grid-column:1/-1!important}
+body .cues{max-height:clamp(300px,calc(100dvh - 326px),720px)!important;min-height:200px!important}
+body .preview{padding:16px 24px!important}
+body .placeholder{max-height:clamp(220px,calc(100dvh - 402px),560px)!important;width:100%!important;align-content:center!important;gap:18px!important}
+body .placeholder::before{content:""!important;display:block!important;width:48px!important;height:48px!important;border:1px solid #86bbae66!important;border-radius:50%!important;background:linear-gradient(90deg,#add9cd,#8db7af) center/13px 16px no-repeat!important;clip-path:none!important}
+body .placeholder::before{background:none!important}
+body .placeholder::after{content:""!important;position:absolute!important;top:calc(50% - 28px)!important;left:calc(50% - 4px)!important;border-left:12px solid #add9cd!important;border-top:8px solid transparent!important;border-bottom:8px solid transparent!important}
+body .placeholder{position:relative!important}
+body .media-stage:not(:fullscreen) video{max-height:clamp(220px,calc(100dvh - 402px),560px)!important}
+body input[type=range]{accent-color:#91d4bf!important}
+body .cue .rowbtn button:hover{color:#a5e5d2!important}
+@media(max-width:890px){body .timeline{grid-row:2!important;padding:10px!important}body .cues{max-height:none!important}body .preview{padding:10px!important}}
+html:has(.prism-subtitle){background:#0d1a1e!important}
+body .media-stage:is(:fullscreen,:-webkit-full-screen) video{max-height:none!important}
+body .fullscreen-stage-button{background:#0b181cbb!important;color:#f0faf7!important}
+
+}
