@@ -89,3 +89,9 @@ function mount(){
 }
 mount();
 })();
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-step],#projectSelect'))document.getElementById('agentExecution').open=false;
+},true);
+document.addEventListener('toggle',e=>{
+ if(e.target.id==='agentExecution'&&e.target.open)e.target.closest('.main').scrollTop=0;
+},true);

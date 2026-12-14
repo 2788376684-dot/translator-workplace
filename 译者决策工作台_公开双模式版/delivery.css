@@ -1,0 +1,75 @@
+@layer studio {
+body.atelier[data-reading] .text-workspace .main #stageContent :is(.editor-text,.readbox,.source-ref>div,.tw-diff,.tw-diff *,.panel-note,.chat-item,.agent-finding dd,#sentenceCustom,#translatorReason,#reviewPrompt,#draftPrompt),
+body.atelier[data-reading] :is(#agentExecution li,#agentExecution dd,#agentExecution li summary,#stageAIChat .chat-item,#stageAIInput){font-size:var(--reading)!important;line-height:1.75!important}
+.atelier #thQuickMenu select.size-picker{appearance:auto!important;display:block!important;width:100%!important;background:#edf4ef!important;color:#184b43!important;border:0!important;cursor:pointer!important;padding:10px!important;font:14px inherit}
+.atelier .text-workspace .main:has(>#agentExecution[open]:not([hidden])){display:block!important}
+.atelier .text-workspace .main:has(>#agentExecution[open]:not([hidden]))>:is(.workgrid,#knowledgeEvidence,.stagebar){display:none!important}
+.atelier .text-workspace .main #agentExecution[open]:not([hidden]){width:100%!important;max-width:1120px!important;margin:0 auto!important;padding:24px 0!important;background:transparent!important}
+.atelier .text-workspace #agentExecution>summary{padding:6px 0!important;list-style:none!important}
+.atelier .text-workspace #agentExecution[open]>summary{font-size:19px!important}
+.atelier .text-workspace #agentExecution>ol{max-height:none!important;overflow:visible!important}
+.atelier .text-workspace #agentExecution li{padding:14px 4px!important;font-size:14px!important}
+.atelier #agentExecution .agent-log-entry summary{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;cursor:pointer!important;list-style:none!important}
+.atelier #agentExecution .agent-log-entry summary:hover{background:#ecf4ef!important}
+.atelier #agentExecution summary::-webkit-details-marker{display:none}
+.log-switch,.log-detail-switch{font-size:13px;color:#176758;font-weight:500}
+.log-switch{float:right}
+.log-switch:after{content:'查看完整日志  ↗'}
+#agentExecution[open] .log-switch:after{content:'← 返回文稿'}
+.log-detail-switch:after{content:'展开  ﹀'}
+[data-agent-log][open]>summary .log-detail-switch:after{content:'收起  ︿'}
+.atelier #agentExecution .agent-log-detail{padding:18px 24px!important;margin-top:14px!important;background:#eef3ef!important}
+.atelier #agentExecution .agent-log-detail dl{display:grid!important;grid-template-columns:minmax(95px,16%) 1fr!important;gap:12px!important}
+.atelier #agentExecution .agent-log-detail dd{margin:0!important;white-space:pre-wrap!important;line-height:1.65!important}
+.atelier #stageAI{background:#fafaf7!important;border:1px solid #aec3bc!important;border-radius:12px!important;box-shadow:0 16px 55px #082a2430!important;overflow:hidden!important;max-height:85dvh!important;z-index:9995!important}
+.atelier #stageAI .ai-pop-head{background:#102427!important;color:#e3f6ef!important;border:0!important}
+.atelier #stageAI :is(#stageAITitle,#closeStageAI){color:#cef0e6!important;background:none!important;border:none!important}
+.atelier #stageAI :is(.chat-entry,.chat-log){background:#fafaf7!important;border-color:#d7e2dc!important}
+.atelier #stageAI :is(.chat-item,.chat-item.user){color:#1a423e!important;background:#ecf3ee!important;border:none!important}
+.atelier #stageAI #stageAIInput{background:#f4f7f2!important;border:1px solid #bfcec6!important;box-shadow:none!important;color:#173936!important;outline:none!important}
+.atelier #stageAI #stageAIInput:focus{border-color:#478c7b!important}
+.atelier #stageAI #sendStageAI{background:#175d50!important;color:white!important;border:0!important;box-shadow:none!important}
+.atelier:has(#stageAI:not([hidden])) #thQuickDock{display:none!important}
+@media(max-width:600px){.atelier #agentExecution .agent-log-entry summary{grid-template-columns:1fr auto!important}.agent-log-entry time{grid-column:1/-1}.atelier #agentExecution .agent-log-detail dl{display:block!important}}
+}
+@layer studio {
+.atelier dialog#wordSheet{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:0!important;background:#e7ece9!important;color:#163c35!important}
+#wordSheet[open]{display:flex!important;flex-direction:column}
+#wordSheet header,#wordSheet nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:7px 3vw;background:#fafaf7}
+#wordSheet header{background:#102427;color:#edfaf6;justify-content:space-between}
+#wordSheet small{padding:6px 3vw 10px;background:#fafaf7}
+#wordSheet section{overflow:auto;padding:24px 0}
+#wordSheet article{width:210mm;min-height:297mm;margin:auto;background:white;padding:25.4mm;color:black;font:12pt/1.5 "Times New Roman",SimSun,"Songti SC",serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 15px #10242715;user-select:text}
+#wordSheet article div{margin-bottom:8pt}
+.atelier #wordSheet :is(button,select),.atelier #pictureDesk button{width:auto!important;min-height:32px!important;border:none!important;background:transparent!important;color:inherit!important;padding:6px 10px!important;cursor:pointer;font:14px system-ui!important}
+.atelier #wordSheet :is(button,select):hover,.atelier #pictureDesk button:hover,.atelier #pictureDesk button.run{background:#176355!important;color:white!important}
+}
+@layer studio {
+.atelier #stageContent:has(#pictureDesk){display:block!important;width:100%!important}
+#pictureDesk{color:#163f39;min-width:0}
+#pictureDesk .picTools{display:flex;flex-wrap:wrap;gap:10px}
+#pictureDesk p{font:14px/1.7 system-ui;color:#506862;margin:14px 0}
+.picGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,28%);gap:28px}
+.picViewport{overflow:auto;max-height:68vh;background:#e9efeb;padding:18px}
+.picSurface{position:relative;touch-action:none;cursor:crosshair;margin:auto}
+.picSurface.zoom{width:max(140%,var(--image-width))}
+.picSurface canvas{display:block;width:100%;height:auto}
+.region{position:absolute;outline:1px solid #168e7a;cursor:move}
+.region.chosen{outline:2px solid #c37830;z-index:1}
+.region:before{content:attr(data-num);position:absolute;bottom:100%;background:#175c53;color:white;font:11px system-ui;padding:0 4px}
+.region i{position:absolute;right:-5px;bottom:-5px;background:#c37830;width:11px;height:11px;cursor:nwse-resize}
+.atelier #pictureDesk aside{position:static!important;display:block!important;background:none!important;width:auto!important;min-width:0;color:#19433b!important;padding:0!important}
+#pictureDesk label{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font:14px system-ui;margin:9px 0}
+.atelier #pictureDesk :is(textarea,select,input){border:1px solid #c9dad2!important;background:#fff!important;color:#163f39!important;border-radius:4px!important;padding:6px!important;max-width:100%}
+.atelier #pictureDesk :is(textarea,select){width:100%!important;font:15px/1.5 system-ui!important}
+.atelier #pictureDesk textarea{min-height:72px!important;height:80px}
+.atelier #pictureDesk input{width:70px!important}
+.atelier #pictureDesk input[type=checkbox]{width:18px!important;accent-color:#175c53}
+@media(max-width:850px){.picGrid{grid-template-columns:1fr}}
+}
+@layer studio {
+.atelier #editWordText{padding:20px!important;width:min(650px,92vw)!important;background:#fafaf7!important}
+.atelier #editWordText textarea{display:block;width:100%;height:40vh;font:12pt/1.5 "Times New Roman",SimSun,serif!important}
+.atelier #pictureDesk .picTools label{margin:0!important;order:2}
+.atelier #thQuickMenu select.size-picker[hidden]{display:none!important}
+}

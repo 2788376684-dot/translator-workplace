@@ -139,14 +139,14 @@ function show(){
   if(!d.getElementById('transhelper-quick-actions-loader')){
    const quick=d.createElement('script');
    quick.id='transhelper-quick-actions-loader';
-   quick.src='/transhelper-quick-actions.js?v=3';
+   quick.src='/transhelper-quick-actions.js?v=brief-3';
    quick.onerror=()=>console.warn('Quick actions unavailable; original AI and backup controls remain accessible.');
    d.head.appendChild(quick);
   }
   if(!d.getElementById('transhelper-export-scope-loader')){
    const scope=d.createElement('script');
    scope.id='transhelper-export-scope-loader';
-   scope.src='/transhelper-export-scope.js?v=1';
+   scope.src='/transhelper-export-scope.js?v=2';
    scope.onerror=()=>console.warn('Optional export scope chooser unavailable; native exports remain accessible.');
    d.head.appendChild(scope);
   }
@@ -220,7 +220,7 @@ const startupTimer=setTimeout(()=>showFailure('工作台加载时间较长，可
 window.thWorkspaceSession=window.thWorkspaceOpen();
 window.thWorkspaceSession.catch(()=>{});
 const start=new URLSearchParams(location.search).get('start');
-app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start+'&ui=3':'?ui=3');
+app.src='/atelier-core.html'+(['text','ocr','video'].includes(start)?'?start='+start+'&ui=4':'?ui=4');
 })();
 </script>
 </body>

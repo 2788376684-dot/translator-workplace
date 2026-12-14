@@ -58,17 +58,23 @@ const focus=action('进入专注编辑',svg('<path d="M8 3H4a1 1 0 0 0-1 1v4m13-
  focus.querySelector('span:last-child').textContent=enabled?'退出专注编辑':'进入专注编辑';
  notify(enabled?'已收起侧栏。再次点击可恢复。':'已恢复完整工作台。');
 });
-const reader=action('放大阅读文字',svg('<path d="M4 19 10 5l6 14M6 15h8M17 9h5m-2.5-2.5v5"/>'),()=>{
- const enabled=D.body.classList.toggle('th-reading-large');
- reader.querySelector('span:last-child').textContent=enabled?'恢复默认字号':'放大阅读文字';
- notify(enabled?'阅读文字已放大。编辑数据保持不变。':'阅读字号已恢复。');
-});
+const reader=D.createElement('select');
+reader.className='th-quick-action size-picker';reader.setAttribute('aria-label','阅读字号');
+const sizes={特大:25,大:21,标准:17,小:15,特小:13};
+for(const name of Object.keys(sizes))reader.add(new Option('字号 · '+name,name));
+reader.value='标准';
+reader.onchange=()=>{
+ D.body.style.setProperty('--reading',sizes[reader.value]+'px');
+ D.body.dataset.reading=reader.value;
+ setOpen(false);
+};
+menu.append(reader);
 D.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return;
  if(e.code==='KeyF'){
   e.preventDefault();focus.click();
  }else if(e.code==='KeyR'){
-  e.preventDefault();reader.click();
+  e.preventDefault();setOpen(true);reader.focus();
  }
 });
 function refresh(){
@@ -77,7 +83,7 @@ function refresh(){
  reader.hidden=isParam;
  if(isParam)D.body.classList.remove('th-focus-mode','th-reading-large');
  focus.querySelector('span:last-child').textContent=D.body.classList.contains('th-focus-mode')?'退出专注编辑':'进入专注编辑';
- reader.querySelector('span:last-child').textContent=D.body.classList.contains('th-reading-large')?'恢复默认字号':'放大阅读文字';
+
 
 }
 trigger.addEventListener('click',()=>{refresh();setOpen(menu.hidden);});

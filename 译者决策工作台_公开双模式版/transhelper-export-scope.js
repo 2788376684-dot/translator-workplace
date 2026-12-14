@@ -38,7 +38,7 @@ function projectArchive(p){
   format:'TranshelperTranslationArchive',version:2,exportedAt:new Date().toISOString(),
   project:{
    agent:agentHistory(p),title:str(p.title),kind:p.kind||'text',sourceLanguage:str(p.sourceLang),
-   targetLanguage:str(p.targetLang),tone:str(p.tone),instructions:str(p.instructions),
+   targetLanguage:str(p.targetLang),audience:str(p.audience),purpose:str(p.purpose),tone:str(p.tone),instructions:str(p.instructions),
    terminology:Array.isArray(p.terms)?p.terms.map(t=>({source:str(t.source),targets:Array.isArray(t.targets)?t.targets.map(str):[]})):[],
    segments:p.segments.map((s,index)=>({
     index:index+1,
@@ -59,7 +59,7 @@ function projectArchive(p){
      followUps:(Array.isArray(r.qa)?r.qa:[]).map(q=>({role:str(q.role),text:str(q.text)}))
     })),
     reviewIssues:Array.isArray(s.issues)?s.issues:[],
-    finalTranslation:str(s.final),
+    finalTranslation:str(s.final),typography:s.typography?.text===s.final?s.typography:null,
     finalCreatedAt:str(s.finalAt),
     finalQACheck:s.qa||null,
     assistantConversation:(Array.isArray(s.chat)?s.chat:[]).map(q=>({
@@ -72,7 +72,7 @@ function projectArchive(p){
   }
  };
 }
-function lines(archive){
+function lines(archive,rich=false){
  const p=archive.project,out=[
  'Transhelper｜完整翻译档案',
  '项目：'+p.title,
@@ -80,6 +80,7 @@ function lines(archive){
  ...(p.agent.state?['Agent 状态：'+({running:'执行中',complete:'已完成自动阶段',failed:'执行失败',paused:'已暂停',stale:'项目已变更，历史记录仅供参考'}[p.agent.state]||p.agent.state)]:[]),
  '源语言：'+p.sourceLanguage+'　目标语言：'+p.targetLanguage,
  '导出时间：'+archive.exportedAt,
+ '目标读者：'+(p.audience||'未记录'),'翻译目的：'+(p.purpose||'未记录'),
  '翻译要求：'+(p.instructions||'未记录'),
  '文体要求：'+(p.tone||'未记录')
  ];
@@ -122,7 +123,7 @@ function lines(archive){
    for(const q of x.followUps)out.push((q.role==='user'?'译者':q.role==='agent'?'Agent':'AI')+'追问记录：'+q.text);
   }
   section('六、其他审校问题',s.reviewIssues.length?JSON.stringify(s.reviewIssues,null,2):'无其他记录');
-  section('七、终稿',s.finalTranslation);
+  section('七、终稿',rich&&s.typography?'\0'+s.index:s.finalTranslation);
   if(typeof s.finalConfirmed==='boolean')out.push('终稿确认：'+(s.finalConfirmed?'已确认':'待人工确认'));
   out.push('','八、AI 助手对话');
   if(!s.assistantConversation.length)out.push('（无记录）');
@@ -197,8 +198,12 @@ function zipStore(entries){
  return all;
 }
 function docxArchive(archive){
- const parts=lines(archive).split('\n');
+ const parts=lines(archive,!!globalThis.WordView).split('\n');
  const para=parts.map(line=>{
+  if(/^\0\d+$/.test(line)){
+   const s=archive.project.segments[Number(line.slice(1))-1];
+   if(s)return globalThis.WordView.xml({segments:[{final:s.finalTranslation,typography:s.typography}]},true);
+  }
   const heading=/^＝＝＝＝＝＝/.test(line)||/^[一二三四五六七八九十]、/.test(line);
   const value=line.replace(/＝/g,'').trim();
   return '<w:p><w:pPr>'+(heading?'<w:pStyle w:val="Heading2"/>':'')+

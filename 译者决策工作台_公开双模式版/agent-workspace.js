@@ -46,11 +46,11 @@ function renderLog(host,project,active,E){
   <span>Agent 已决策 ${checked.length} 句</span>
   ${openRisks.length?`<small>待核实的高风险问题　${openRisks.length} 项</small>`:''}
  </div>`:'';
- host.innerHTML=`<summary>Agent 日志${state?' · '+state:''}</summary>
+ host.innerHTML=`<summary><span class="log-switch"></span>Agent 日志${state?' · '+state:''}</summary>
   ${progress}${job?.log?.length?`<ol>${job.log.slice().reverse().map((entry,index)=>{
    const key=String(job.log.length-index-1);
    const heading=`<time datetime="${E(entry.at)}">${E(new Date(entry.at).toLocaleTimeString('zh-CN',{hour12:false}))}</time><span>${E(entry.message)}</span>`;
-   return entry.details?`<li class="agent-log-entry"><details data-agent-log="${key}"${opened.has(key)?' open':''}><summary>${heading}</summary>${detailsHtml(entry.details,E)}</details></li>`:`<li>${heading}</li>`;
+   return entry.details?`<li class="agent-log-entry"><details data-agent-log="${key}"${opened.has(key)?' open':''}><summary>${heading}<span class="log-detail-switch"></span></summary>${detailsHtml(entry.details,E)}</details></li>`:`<li>${heading}</li>`;
   }).join('')}</ol>`:''}${oldRuns}`;
  const list=host.querySelector('ol');
  if(list&&scroll)list.scrollTop=scroll;
