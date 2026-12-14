@@ -21,7 +21,7 @@ function workspaceDecisions(payload,expected){
   const question=text(entry.question).slice(0,600);
   if(entry.action==='ask'&&!issues.length)issues.push({level:'medium',question});
   const evidenceIds=Array.isArray(entry.evidenceIds)?entry.evidenceIds.filter(id=>typeof id==='string').slice(0,12):[];
-  decisions.set(entry.index,{action:entry.action,translation:text(entry.translation),question,reason:text(entry.reason).slice(0,600),issues,evidenceIds});
+  decisions.set(entry.index,{action:entry.action,translation:text(entry.translation),question,reason:typeof entry.reason==='string'&&!/^(无|无需修改|保留初译|更自然|同上|简短依据|null|none|n\/a|[-—]+)[。.!]*$/i.test(text(entry.reason))?text(entry.reason).slice(0,600):'',issues,evidenceIds});
  }
  return decisions;
 }

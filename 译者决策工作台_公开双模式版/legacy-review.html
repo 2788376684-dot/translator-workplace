@@ -222,7 +222,7 @@ function renderDiagnosisReview(){
   profileMessage('正在依据答题证据提炼草案…');
   try{
    const prompt='阅读以下8项翻译决策证据，仅归纳有证据支持的、可操作的审校偏好。禁止人格化标签、没有依据的推论；不得把错误译法当成风格偏好。不要重复题目。最多6条中文规则，简洁具体。证据有限时明确写“仅为初步倾向”。\n'+s.proposal.report;
-   const answer=await api([{role:'system',content:'你是翻译研究助理，只根据用户真实选择和理由提炼可执行的审校偏好。'},{role:'user',content:prompt}]);
+   const answer=await api([{role:'system',content:'你是翻译研究助理。不要把个别取舍推广为所有文体的规则，只根据用户真实选择和理由提炼可执行的审校偏好。'},{role:'user',content:prompt}]);
    if(!answer.trim())throw Error('没有生成内容');
    if(confirm('AI 已生成取向草案。是否替换当前可编辑草案？原始答题报告不会变化。')){s.proposal.rules=answer.trim();renderDiagnosisReview()}
    profileMessage('AI 草案已生成，请审阅、修改后再保存。')
@@ -291,7 +291,7 @@ function reviewRequestItem(p,id){
  return {id,before:p.before.slice(0,220),after:p.after.slice(0,220),beforeSentence:ctx.beforeSentence.slice(0,450),afterSentence:ctx.afterSentence.slice(0,450),sourceCandidate:p.sourceExcerpt||''};
 }
 function reviewPrompt(excerpt,items){
- return '复核以下 AI 候选修改。必须判断【修改建议本身】是否准确、自然并有原文支持；禁止为了替修改找理由而强行辩护。对于生硬、不准确、无必要的 AI 建议，verdict 必须为 questionable；证据不足设为 uncertain；仅当建议可靠时设为 support。切勿把 AI 建议中的新问题说成原初译的错误。每条 reason 不超过 90 个汉字，只描述当前 before 到 after 的变化；不得引用所给原文中不存在的英文词句。sourceExcerpt 必须逐字摘录自所提供原文；无法对应则填空字符串。返回 JSON 数组。例如 {"id":1,"verdict":"support","category":"optimize","reason":"...","sourceExcerpt":"..."}。verdict 仅允许 support、questionable、uncertain；category 仅允许 error、optimize、optional、unclassified，必须从中选单个值。分类 error 仅适用于初译存在明确错误且 AI 改法可靠的情况。不要输出 Markdown。\n【原文（超过长度的部分可能省略）】\n'+excerpt+'\n【候选修改及两侧完整句子】\n'+JSON.stringify(items);
+ return '复核以下 AI 候选修改。必须判断【修改建议本身】是否准确、自然并有原文支持；禁止为了替修改找理由而强行辩护。对于生硬、不准确、无必要的 AI 建议，verdict 必须为 questionable；证据不足设为 uncertain；仅当建议可靠时设为 support。切勿把 AI 建议中的新问题说成原初译的错误。每条 reason 必须明确指出一个具体措辞及其影响，不超过 90 个汉字，只描述当前 before 到 after 的变化；不得引用所给原文中不存在的英文词句。sourceExcerpt 必须逐字摘录自所提供原文；无法对应则填空字符串。返回 JSON 数组。例如 [{"id":1,"verdict":"support","category":"optimize","reason":"...","sourceExcerpt":"..."}]。verdict 仅允许 support、questionable、uncertain；category 仅允许 error、optimize、optional、unclassified，必须从中选单个值。分类 error 仅适用于初译存在明确错误且 AI 改法可靠的情况。不要输出 Markdown。\n【原文（超过长度的部分可能省略）】\n'+excerpt+'\n【候选修改及两侧完整句子】\n'+JSON.stringify(items);
 }
 function validateRationale(p,x,source,oldSentence,newSentence){
  const reason=typeof x?.reason==='string'?x.reason.trim().slice(0,500):'';
@@ -320,7 +320,7 @@ function applyReviewResult(p,x,source){
 }
 async function explainChange(p){
  const project=current,d=collect(),source=d.source,oldDraft=d.draft,oldSuggestion=d.suggestion,excerpt=source.slice(0,4200);
- const answer=await api([{role:'system',content:'你是第二道独立的译后编辑质量复核环节。可以否定 AI 自己的建议。必须只输出 JSON。'},{role:'user',content:reviewPrompt(excerpt,[reviewRequestItem(p,1)])}]);
+ const answer=await api([{role:'system',content:'你是第二道独立的译后编辑质量复核环节。以具体原文和译法为据，区分硬性错误和风格偏好，资料不足时说明限制。可以否定 AI 自己的建议。必须只输出 JSON。'},{role:'user',content:reviewPrompt(excerpt,[reviewRequestItem(p,1)])}]);
  const data=JSON.parse(answer.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,'').trim());
  const item=Array.isArray(data)?data[0]:data;
  if(!item||Number(item.id)!==1)throw Error('AI 审核结果格式不正确');
@@ -408,7 +408,7 @@ async function explainAll(){
   $('ai-status').textContent='正在复核 AI 候选建议：'+Math.min(start+batchSize,all.length)+' / '+all.length;
   const items=batch.map((p,i)=>reviewRequestItem(p,i+1));
   try{
-   const answer=await api([{role:'system',content:'你是独立的翻译质量审校员。优先指出 AI 建议自己的错误，可以判为 questionable 或 uncertain。仅输出 JSON 数组。'},{role:'user',content:reviewPrompt(excerpt,items)}]);
+   const answer=await api([{role:'system',content:'你是独立的翻译质量审校员。以具体原文和译法为据，区分硬性错误和风格偏好，资料不足时说明限制。优先指出 AI 建议自己的错误，可以判为 questionable 或 uncertain。仅输出 JSON 数组。'},{role:'user',content:reviewPrompt(excerpt,items)}]);
    const data=JSON.parse(answer.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,'').trim());
    if(!Array.isArray(data))throw Error('响应不是数组');
    for(let i=0;i<batch.length;i++){
@@ -444,9 +444,9 @@ function targetLabel(){const d=translationDirection();return d==='en-zh'?'中文
 function wrongLanguage(x){const d=translationDirection();if(!d)return false;const han=(x.match(/[\u3400-\u9fff]/g)||[]).length,latin=(x.match(/[A-Za-z]/g)||[]).length;return d==='en-zh'?han<3&&latin>han*3:han>latin*2&&han>10}
 function glossaryInstructions(){
  const d=extraData(),items=(d.terms||[]).filter(t=>t.source&&d.source.toLocaleLowerCase().includes(t.source.toLocaleLowerCase()));
- return items.length?'\n【项目术语（由译员记录；按语境核对后优先遵守）】\n'+items.slice(0,60).map(t=>[t.source,t.target,t.context?'语境：'+t.context:''].filter(Boolean).join(' → ')).join('\n').slice(0,2400):'';
+ return items.length?'\n【项目术语（由译员记录；仅在语义和领域吻合时优先采用）】\n'+items.slice(0,60).map(t=>[t.source,t.target,t.context?'语境：'+t.context:''].filter(Boolean).join(' → ')).join('\n').slice(0,2400):'';
 }
-function context(){const d=collect();return '你是翻译审校助手。方向：'+(translationDirection()==='en-zh'?'英译汉':translationDirection()==='zh-en'?'中译英':'根据原文和初译确定')+'。依据原文解释译文准确性和表达问题。'+'\n【本次要求】'+d.purpose+'\n【固定要求】'+(d.useRules?activeRules():'无')+'\n【原文】'+d.source+'\n【初译】'+d.draft+'\n【建议译文】'+d.suggestion+'\n【当前译文】'+d.final+glossaryInstructions()}
+function context(){const d=collect();return '你是翻译审校助手。以具体原文和译法为据，区分硬性错误和风格偏好，资料不足时说明限制。方向：'+(translationDirection()==='en-zh'?'英译汉':translationDirection()==='zh-en'?'中译英':'根据原文和初译确定')+'。依据原文解释译文准确性和表达问题。'+'\n【本次要求】'+d.purpose+'\n【固定要求】'+(d.useRules?activeRules():'无')+'\n【原文】'+d.source+'\n【初译】'+d.draft+'\n【建议译文】'+d.suggestion+'\n【当前译文】'+d.final+glossaryInstructions()}
 async function api(messages){
  const requestedProject=current;
  if(mode!=='ai')throw Error('当前为离线编辑模式。请在页面顶部选择「在线 AI 辅助」。');
@@ -477,8 +477,8 @@ async function checkConnection(){
 }
 
 async function run(button,fn,status){if(busy)return;busy=true;button.disabled=true;try{await fn()}catch(e){$(status).textContent='失败：'+e.message}finally{busy=false;button.disabled=false}}
-function auditPrompt(){const d=collect();return '任务：'+(translationDirection()==='en-zh'?'英译汉':translationDirection()==='zh-en'?'中译英':'根据原文和初译判断方向')+'。审校已有译文，不得改写原文。只输出完整的'+targetLabel()+'建议译文，不要解释、标题或Markdown。只修改有依据的问题，保留准确自然的表达。'+'\n【本次要求】'+(d.purpose||'无')+'\n【固定要求】'+(d.useRules?activeRules():'无')+'\n【原文】\n'+d.source+'\n【初译】\n'+d.draft+glossaryInstructions()}
-$('analyze').onclick=()=>run($('analyze'),async()=>{if(!$('source').value.trim()||!$('draft').value.trim())throw Error('请填写原文及初译');$('ai-status').textContent='正在生成'+targetLabel()+'建议译文…';const sys='你是翻译审校员。必须使用'+targetLabel()+'输出建议译文，禁止改写原文。只输出完整译文。';let answer=await api([{role:'system',content:sys},{role:'user',content:auditPrompt()}]);if(wrongLanguage(answer)){$('ai-status').textContent='输出语言错误，正在重试…';answer=await api([{role:'system',content:sys+'严格使用要求的目标语言。'},{role:'user',content:auditPrompt()+'\n上次输出语言错误。必须输出'+targetLabel()+'。'}]);if(wrongLanguage(answer))throw Error('AI 连续输出错误语言，已停止比较。请手动选择翻译方向后重试。')}$('suggestion').value=answer.trim();grow($('suggestion'));compare();$('ai-status').textContent='建议译文已生成，正在整理修改理由…';await explainAll();save()},'ai-status');
+function auditPrompt(){const d=collect();return '保留原文的事实、语气和限定条件。任务：'+(translationDirection()==='en-zh'?'英译汉':translationDirection()==='zh-en'?'中译英':'根据原文和初译判断方向')+'。审校已有译文，不得改写原文。只输出完整的'+targetLabel()+'建议译文，不要解释、标题或Markdown。只修改有依据的问题，保留准确自然的表达。'+'\n【本次要求】'+(d.purpose||'无')+'\n【固定要求】'+(d.useRules?activeRules():'无')+'\n【原文】\n'+d.source+'\n【初译】\n'+d.draft+glossaryInstructions()}
+$('analyze').onclick=()=>run($('analyze'),async()=>{if(!$('source').value.trim()||!$('draft').value.trim())throw Error('请填写原文及初译');$('ai-status').textContent='正在生成'+targetLabel()+'建议译文…';const sys='你是翻译审校员。以具体原文和译法为据，区分硬性错误和风格偏好，资料不足时说明限制。必须使用'+targetLabel()+'输出建议译文，禁止改写原文。只输出完整译文。';let answer=await api([{role:'system',content:sys},{role:'user',content:auditPrompt()}]);if(wrongLanguage(answer)){$('ai-status').textContent='输出语言错误，正在重试…';answer=await api([{role:'system',content:sys+'严格使用要求的目标语言。'},{role:'user',content:auditPrompt()+'\n上次输出语言错误。必须输出'+targetLabel()+'。'}]);if(wrongLanguage(answer))throw Error('AI 连续输出错误语言，已停止比较。请手动选择翻译方向后重试。')}$('suggestion').value=answer.trim();grow($('suggestion'));compare();$('ai-status').textContent='建议译文已生成，正在整理修改理由…';await explainAll();save()},'ai-status');
 function compare(){
  const d=collect();if(!d.draft.trim()||!d.suggestion.trim())throw Error('需要初译和完整建议稿');
  snapshot();d.compareMode=tokenize(d.draft).length*tokenize(d.suggestion).length>1500000?'segmented':'word';const old=parts().filter(p=>p.type==='change'),used=new Set();
@@ -491,7 +491,7 @@ function compare(){
  updateFinal();renderChanges();save();
 }
 $('compare').onclick=()=>{try{compare()}catch(e){$('diff-status').textContent=e.message}};
-$('test').onclick=()=>run($('test'),async()=>{$('chat-status').textContent='测试中…';const answer=await api([{role:'user',content:'请只回答“连接成功”。'}]);$('chat-status').textContent='聊天接口响应：'+answer.slice(0,100)},'chat-status');
+$('test').onclick=()=>run($('test'),async()=>{$('chat-status').textContent='测试中…';const answer=await api([{role:'user',content:'只回复“连接成功”四字，不加标点。'}]);$('chat-status').textContent='聊天接口响应：'+answer.slice(0,100)},'chat-status');
 $('ask').onclick=()=>run($('ask'),async()=>{const q=$('question').value.trim();if(!q)throw Error('请先填写问题');$('chat-status').textContent='正在等待回复…';const d=collect();const history=d.history||[];const linked=activeChange>=0?parts()[activeChange]:null;const result=await api([{role:'system',content:context()},...history.slice(-12),{role:'user',content:q}]);if(linked&&linked.type==='change'){snapshot();linked.followups=linked.followups||[];linked.followups.push({question:q,answer:result});renderChanges()}activeChange=-1;history.push({role:'user',content:q},{role:'assistant',content:result});d.history=history;$('question').value='';grow($('question'));renderChat();save();$('chat-status').textContent='已回复，对话保存在当前项目。'},'chat-status');
 $('clear-chat').onclick=()=>{if(confirm('确认清空当前项目的 AI 对话记录？')){db[current].data.history=[];save();renderChat()}};
 $('copy-prompt').onclick=async()=>{const t=auditPrompt();try{await navigator.clipboard.writeText(t);$('ai-status').textContent='已复制审校提示词'}catch(e){$('ai-status').textContent='复制失败，请使用 HTTPS 或从本地服务打开'}};

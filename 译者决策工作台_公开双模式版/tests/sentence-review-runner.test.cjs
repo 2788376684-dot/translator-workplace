@@ -33,14 +33,14 @@ function harness(failAll=false,malformedAt=0,rescueMalformed=false,options={}){
    if(!match){
     if(user.includes('只审校以下这一句')){
      if(rescueMalformed)return JSON.stringify({reviews:[{proposed:'Bad one'},{proposed:'Bad two'}]});
-     return JSON.stringify({proposed:'One corrected sentence.',reason:'Context checked'});
+     return JSON.stringify({proposed:'One corrected sentence.',reason:options.blank?' ':'Context checked'});
     }
     throw Error('Missing review rows');
    }
    const part=JSON.parse(match[1]);
    if(failAll||(part.length>1&&!options.allowBatchSuccess))throw Error('Simulated provider shape failure');
    if(malformedAt && part[0].index===malformedAt)return JSON.stringify({reviews:[{index:malformedAt,proposed:'One'},{index:malformedAt+1,proposed:'Two'}]});
-   return JSON.stringify({reviews:part.map(x=>({index:x.index,proposed:x.initial+' improved',reason:'test'}))});
+   return JSON.stringify({reviews:part.map(x=>({index:x.index,proposed:x.initial+' improved',reason:options.blank?' ':'test'}))});
   },
   startSentenceReview:()=>{changes++;s.reviewDecisions=split(s.draft).map(x=>({old:x.old,choice:'pending',proposed:x.old,reason:''}));},
   persist:()=>{},draw:()=>{}
@@ -95,4 +95,14 @@ test('429 stops retries and saves partial review checkpoint',async()=>{
  assert.equal(resumed.getCalls(),1);
  assert.equal(resumed.getChanges(),1);
  assert.equal(storage.size,0);
+});
+test('blank reasons never become silently accepted edits',async()=>{
+ const h=harness(false,0,false,{blank:true,allowBatchSuccess:true});
+ await h.runner.runReviewNow();
+ assert.ok(h.getCalls()>2);
+ for(const x of h.s.reviewDecisions){
+  assert.equal(x.choice,'question');
+  assert.equal(x.old.trim(),x.proposed);
+  assert.match(x.reason,/缺少依据/);
+ }
 });

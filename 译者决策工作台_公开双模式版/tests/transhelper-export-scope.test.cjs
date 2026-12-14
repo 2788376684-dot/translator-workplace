@@ -56,3 +56,13 @@ test('HTML escapes text and export UI offers two distinct scopes with original f
  assert.match(shell,/transhelper-export-scope\.js/);
  assert.match(shell,/transhelper-export-scope\.css/);
 });
+test('Agent evidence survives Word export even for legacy unchanged sentences',()=>{
+ const p=structuredClone(sample),r=p.segments[0].reviewDecisions[0];
+ p.agentWork={mode:'full',state:'complete',log:[{at:'11:00',message:'已锁定二稿',details:{sources:[{id:'B',text:'private excerpt',cited:true}]}}]};
+ Object.assign(r,{proposed:r.old,reason:'',agentDecision:{action:'custom',reason:'原文限定了适用对象',issues:[{level:'high',question:'指代存疑',resolution:'已处理'}]},qa:[{role:'agent',text:'是否限定范围？'}]});
+ const a=api.projectArchive(p),word=new TextDecoder().decode(api.docxArchive(a));
+ for(const v of ['完全 Agent 模式','保留理由：审校环节未记录','Agent 决策依据：原文限定了适用对象','Agent 执行结果：保留初译','已处理','Agent追问记录','已锁定二稿','引用资料编号：B'])assert.ok(word.includes(v),v);
+ assert.doesNotMatch(word,/private excerpt|译者决策：keep/);
+ Object.assign(r,{decisionBy:'translator',choice:'custom',custom:'我的译文',translatorReason:'需明确主语'});
+ assert.match(api.lines(api.projectArchive(p)),/译者决策：改写[\s\S]*译者决策理由：需明确主语/);
+});

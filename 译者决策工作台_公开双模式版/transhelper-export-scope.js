@@ -18,24 +18,43 @@ function workspace(){
   return p&&Array.isArray(p.segments)?p:null;
  }catch{return null;}
 }
+const actionName=v=>({accept:'接受建议',keep:'保留初译',custom:'改写',question:'标为疑问',pending:'待决定',ask:'追问'})[v]||v||'未决定';
+function agentHistory(p){
+ const job=p.agentWork||{};
+ const log=(Array.isArray(job.log)?job.log:[]).map(l=>{
+  const d=l.details||{};
+  return {at:str(l.at),message:str(l.message),initialReason:str(d.initialReason),question:str(d.followUp?.question),
+   answer:str(d.followUp?.answer),reviewReason:str(d.reviewReason),reason:str(d.reason),applied:str(d.applied),
+   cited:(d.sources||[]).filter(x=>x.cited).map(x=>str(x.id))};
+ });
+ const rows=p.segments.filter(s=>clean(s.source));
+ const used=rows.some(s=>/Agent/.test(s.revMeta?.kind)||/Agent/.test(s.draftMeta?.kind)||s.reviewDecisions?.some(r=>r.agentDecision));
+ const inferred=log.some(x=>x.message==='正在自动准备任务书和平行文本')&&rows.length&&rows.every(s=>/Agent/.test(s.draftMeta?.kind)&&/Agent/.test(s.revMeta?.kind)&&s.reviewDecisions?.length&&s.reviewDecisions.every(r=>r.agentDecision));
+ const mode=job.mode==='full'?'完全 Agent 模式':job.mode==='assisted'?'Agent 接续执行':inferred?'完全 Agent 模式（据历史步骤推断）':used||log.length||job.state?'Agent 参与（启动阶段未记录）':'未发现 Agent 执行记录';
+ return {mode,state:str(job.state),log};
+}
 function projectArchive(p){
  return {
-  format:'TranshelperTranslationArchive',version:1,exportedAt:new Date().toISOString(),
+  format:'TranshelperTranslationArchive',version:2,exportedAt:new Date().toISOString(),
   project:{
-   title:str(p.title),kind:p.kind||'text',sourceLanguage:str(p.sourceLang),
+   agent:agentHistory(p),title:str(p.title),kind:p.kind||'text',sourceLanguage:str(p.sourceLang),
    targetLanguage:str(p.targetLang),tone:str(p.tone),instructions:str(p.instructions),
    terminology:Array.isArray(p.terms)?p.terms.map(t=>({source:str(t.source),targets:Array.isArray(t.targets)?t.targets.map(str):[]})):[],
    segments:p.segments.map((s,index)=>({
     index:index+1,
     source:str(s.source),
-    initialDraft:str(s.draft||s.draftInput),
+    draftInstructions:str(s.draftPromptUsed),finalConfirmed:s.finalConfirmed,initialDraft:str(s.draft||s.draftInput),
     initialDraftMetadata:s.draftMeta||null,
     secondDraft:str(s.revision||s.revInput),
     secondDraftMetadata:s.revMeta||null,
     reviewInstructions:str(s.reviewPromptUsed),
     aiSuggestions:(Array.isArray(s.reviewDecisions)?s.reviewDecisions:[]).map((r,i)=>({
      sentence:i+1,originalTranslation:str(r.old),proposal:str(r.proposed),
-     rationale:str(r.reason),decision:str(r.choice),manualRevision:str(r.custom),
+     rationale:clean(r.reason),translatorReason:clean(r.translatorReason),decisionBy:str(r.decisionBy),
+     agentDecision:r.agentDecision?{action:str(r.agentDecision.action),reason:clean(r.agentDecision.reason),
+      translation:str(r.agentDecision.translation),evidenceIds:(r.agentDecision.evidenceIds||[]).map(str),
+      issues:(r.agentDecision.issues||[]).map(i=>({level:str(i.level),question:str(i.question),resolution:str(i.resolution)}))}:null,
+     decision:str(r.choice),manualRevision:str(r.custom),
      openQuestion:str(r.questionNote),
      followUps:(Array.isArray(r.qa)?r.qa:[]).map(q=>({role:str(q.role),text:str(q.text)}))
     })),
@@ -57,6 +76,8 @@ function lines(archive){
  const p=archive.project,out=[
  'Transhelper｜完整翻译档案',
  '项目：'+p.title,
+ '执行方式：'+p.agent.mode,
+ ...(p.agent.state?['Agent 状态：'+({running:'执行中',complete:'已完成自动阶段',failed:'执行失败',paused:'已暂停',stale:'项目已变更，历史记录仅供参考'}[p.agent.state]||p.agent.state)]:[]),
  '源语言：'+p.sourceLanguage+'　目标语言：'+p.targetLanguage,
  '导出时间：'+archive.exportedAt,
  '翻译要求：'+(p.instructions||'未记录'),
@@ -71,20 +92,38 @@ function lines(archive){
   const section=(label,value)=>out.push('',label,value||'（无记录）');
   section('一、原文',s.source);
   section('二、初稿',s.initialDraft);
+  if(s.initialDraftMetadata?.kind)out.push('初稿记录：'+s.initialDraftMetadata.kind+' '+(s.initialDraftMetadata.origin||''));
+  if(s.draftInstructions)out.push('初稿指令：'+s.draftInstructions);
   section('三、二稿',s.secondDraft);
+  if(s.secondDraftMetadata?.kind)out.push('二稿记录：'+s.secondDraftMetadata.kind);
   section('四、AI 审校指令',s.reviewInstructions);
-  out.push('','五、逐句 AI 建议与译者决策');
+  out.push('','五、逐句 AI 建议与决策记录');
   if(!s.aiSuggestions.length)out.push('（无记录）');
   for(const x of s.aiSuggestions){
+   const a=x.agentDecision,same=clean(x.originalTranslation)===clean(x.proposal);
+   const high=a?.issues.some(i=>i.level==='high');
+   const changed=x.decisionBy==='translator'||(a&&x.decision!==(high?'keep':a.action));
    out.push('','句 '+x.sentence,'初译：'+x.originalTranslation,
-    'AI 建议：'+x.proposal,'修改理由：'+x.rationale,
-    '译者决策：'+(x.decision||'未决定'));
-   if(x.manualRevision)out.push('人工改写：'+x.manualRevision);
+    'AI 建议：'+(same?'保留初译':x.proposal||'未记录'),
+    (same?'保留理由：':'修改理由：')+(x.rationale||(a?.reason?'审校环节未记录，见下方 Agent 决策依据':'审校环节未记录')));
+   if(a){
+    out.push('Agent 建议操作：'+actionName(a.action),'Agent 决策依据：'+(a.reason||'未记录'));
+    if(a.translation&&a.action==='custom')out.push('Agent 改写：'+a.translation);
+    if(high)out.push('执行时因高风险暂留初译，移交人工核对。');
+    for(const i of a.issues)out.push(({high:'高',medium:'中',low:'低'}[i.level]||'未分级')+'风险：'+i.question+'（'+(i.resolution||'未记录处理结果')+'）');
+    if(a.evidenceIds.length)out.push('引用资料编号：'+a.evidenceIds.join('、'));
+   }
+   const who=changed&&x.decisionBy==='translator'?'译者决策':changed?'当前决策':a?'Agent 执行结果':x.decisionBy==='translator'?'译者决策':'决策记录';
+   out.push(who+'：'+actionName(x.decision));
+   const adopted={keep:x.originalTranslation,accept:x.proposal,custom:x.manualRevision}[x.decision];
+   if((adopted&&!same)||x.decision==='custom')out.push('二稿选用：'+(adopted||'未记录'));
+   if(x.translatorReason)out.push('译者决策理由：'+x.translatorReason);
    if(x.openQuestion)out.push('待核实问题：'+x.openQuestion);
-   for(const q of x.followUps)out.push((q.role==='user'?'译者':'AI')+'追问记录：'+q.text);
+   for(const q of x.followUps)out.push((q.role==='user'?'译者':q.role==='agent'?'Agent':'AI')+'追问记录：'+q.text);
   }
-  if(s.reviewIssues.length)section('六、审校问题记录',JSON.stringify(s.reviewIssues,null,2));
+  section('六、其他审校问题',s.reviewIssues.length?JSON.stringify(s.reviewIssues,null,2):'无其他记录');
   section('七、终稿',s.finalTranslation);
+  if(typeof s.finalConfirmed==='boolean')out.push('终稿确认：'+(s.finalConfirmed?'已确认':'待人工确认'));
   out.push('','八、AI 助手对话');
   if(!s.assistantConversation.length)out.push('（无记录）');
   for(const x of s.assistantConversation)out.push((x.role==='user'?'译者':'AI')+(x.stage?' ['+x.stage+']':'')+'：'+x.text);
@@ -92,6 +131,16 @@ function lines(archive){
   if(!s.previousVersions.length)out.push('（无记录）');
   for(const v of s.previousVersions)out.push('时间：'+v.savedAt+'；原因：'+v.reason+'\n'+v.text);
   if(s.finalQACheck)out.push('','十、终稿核查记录',JSON.stringify(s.finalQACheck,null,2));
+ }
+ if(p.agent.log.length){
+  out.push('','附录　Agent 执行日志（按时间排序）');
+  for(const l of p.agent.log){
+   out.push(l.at+'　'+l.message);
+   for(const [label,key] of [['审校依据','reviewReason'],['追问前判断','initialReason'],['追问','question'],['答复','answer'],['决策依据','reason'],['当时采用','applied']]){
+    if(l[key]&&!(key==='reason'&&l.answer===l.reason))out.push(label+'：'+l[key]);
+   }
+   if(l.cited.length)out.push('引用资料编号：'+l.cited.join('、'));
+  }
  }
  return out.join('\n');
 }
@@ -189,7 +238,7 @@ function renderScope(){
  const scope=D.createElement('section');scope.className='th-export-scope';
  scope.innerHTML='<h3>选择导出范围</h3><div class="th-export-scope-options">'+
  '<label><input type="radio" name="th-export-scope" value="final" checked><span><strong>仅终稿</strong><small>仅输出终稿；原版 CSV 与工程备份保留在扩展选项</small></span></label>'+
- '<label><input type="radio" name="th-export-scope" value="archive"><span><strong>完整翻译档案</strong><small>原文、多稿、逐句 AI 建议、译者决策、追问记录、历史版本与终稿</small></span></label>'+
+ '<label><input type="radio" name="th-export-scope" value="archive"><span><strong>完整翻译档案</strong><small>原文、多稿、逐句依据、Agent 执行日志、译者决策、追问记录、历史版本与终稿</small></span></label>'+
  '</div>';
  const archButtons=D.createElement('div');archButtons.className='th-archive-export-row';
  archButtons.hidden=true;
