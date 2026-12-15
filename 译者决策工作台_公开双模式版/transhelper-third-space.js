@@ -81,7 +81,7 @@
   if(playing&&!frame)frame=requestAnimationFrame(tick);
   if(!playing&&frame){cancelAnimationFrame(frame);frame=0;previous=0;}
  }
- toggle.onclick=()=>{paused=!paused;sync();};
+ toggle.onclick=()=>{paused=!paused;document.body.classList.toggle('still',paused);sync();};
  motion.addEventListener('change',sync);
  document.addEventListener('visibilitychange',sync);
  if(typeof IntersectionObserver==='function')new IntersectionObserver(([entry])=>{

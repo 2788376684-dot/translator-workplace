@@ -81,8 +81,9 @@
 <link id="th-experience-style" rel="stylesheet" href="/transhelper-experience.css?v=3">
 <link rel="stylesheet" href="/studio.css?v=3">
 <link rel="stylesheet" href="/delivery.css?v=picture-3">
+<link rel="stylesheet" href="/ambience.css">
 <script defer src="/word-view.js"></script>
-<script defer src="/picture.js?v=steps-4"></script>
+<script defer src="/picture.js?v=ambient-5"></script>
 <script defer src="/studio.js?v=4"></script>
 </head><body>
 <div class="app">
@@ -161,6 +162,7 @@
 <script src="/agent-engine.js?v=shared-workflow"></script>
 <script src="/translation-preparation.js?v=direct-sources"></script>
 <script src="/agent-workspace.js?v=log-full"></script>
+<script src="/ambience.js"></script>
 <script>'use strict';(()=>{
 const $=id=>document.getElementById(id),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id=()=>Math.random().toString(36).slice(2)+Date.now().toString(36),time=()=>new Date().toLocaleString('zh-CN',{hour12:false}),norm=t=>String(t??'').normalize('NFKC').replace(/\s+/g,' ').toLowerCase().trim();
@@ -276,11 +278,12 @@ const entryMediaProjects=new Set();
 const isTextProject=p=>p.kind==='text'&&!p.videoMode&&!p.localization;
 function drawAgentLog(p){
  window.TWAgentWorkspace?.renderLog($('agentExecution'),p,agentSession?.project===p,E);
+ window.Atmosphere?.player({project:p,entry:projectEntry,active:agentSession?.project===p,stopping:agentSession?.project===p&&agentSession.stop,escape:E});
 }
 function toggleAgent(){
  const p=proj();
  if(!hasBrief(p))return requireBrief(p);
- if(agentSession?.project===p){agentSession.stop=true;$('workflowModeSwitch').textContent='正在暂停 Agent';return;}
+ if(agentSession?.project===p){agentSession.stop=true;$('workflowModeSwitch').textContent='正在暂停 Agent';drawAgentLog(p);return;}
  if(busy)return toast('请等待当前 AI 请求结束。');
  if(p.mode==='local')return toast('请先选择在线 AI。');
  if(!sourceIsLocked(p)&&!applyDocumentSource(sourceBuffers[p.id]??documentText(p),true))return toast('请先导入或粘贴原文。');
@@ -294,7 +297,7 @@ async function runWorkspaceAgent(p){
  const session=agentSession={project:p,stop:false};
  busy=true;
  document.dispatchEvent(new CustomEvent('th-ai-task-start',{detail:'自动翻译与审校'}));
- $('agentExecution').open=true;
+ $('agentExecution').open=!window.Atmosphere;
  let segment,number;
  const log=(message,details)=>{
   job.log.push({at:new Date().toISOString(),message,...(details?{details}:{})});
@@ -481,7 +484,7 @@ function deliveryTabs(p,s){
  history.onclick=()=>{log.open=true;sync()};
  log.ontoggle=sync;sync();
 }
-function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.app').classList.toggle('video-source',!projectEntry&&!!proj().videoMode&&proj().kind!=='parameter'&&!proj().localization);$('addSegment').hidden=!!proj().localization;$('removeSegment').hidden=!!proj().localization;let p=proj(),s=seg();drawProjectChrome(p);deliveryTabs(p,s);$('railNext').hidden=projectEntry||!isTextProject(p)||state.step!=='revision'||!!s.revision;$('railFocus').hidden=projectEntry||!isTextProject(p);document.querySelector('.app').classList.toggle('parameter-view',!projectEntry&&p.kind==='parameter');refreshProjectPicker();$('crumbProject').textContent=p.title;$('crumbStep').textContent=steps[state.step][1];$('stageCaption').textContent=p.videoMode?'视频字幕':$('specialWorkflow').children[Object.keys(steps).indexOf(state.step)]?.textContent||steps[state.step][0];$('stageSub').textContent=steps[state.step][2];$('modeTop').textContent={local:'离线模式',default:'默认 AI',personal:'自主 AI'}[p.mode]||'● 本地';$('overallProgress').textContent=p.videoMode?`${['source','draft','revision','final'].filter(key=>videoStepDone(p,key)).length} / 4 阶段确认`:p.kind==='parameter'?`${p.segments.filter(t=>t.final.trim()).length} / 1 张表完成`:`${p.segments.filter(finalIsConfirmed).length} / ${p.segments.length} 段完成`;
+function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.app').classList.toggle('video-source',!projectEntry&&!!proj().videoMode&&proj().kind!=='parameter'&&!proj().localization);$('addSegment').hidden=!!proj().localization;$('removeSegment').hidden=!!proj().localization;let p=proj(),s=seg();drawProjectChrome(p);window.Atmosphere?.stage(p,state.step,projectEntry);deliveryTabs(p,s);$('railNext').hidden=projectEntry||!isTextProject(p)||state.step!=='revision'||!!s.revision;$('railFocus').hidden=projectEntry||!isTextProject(p);document.querySelector('.app').classList.toggle('parameter-view',!projectEntry&&p.kind==='parameter');refreshProjectPicker();$('crumbProject').textContent=p.title;$('crumbStep').textContent=steps[state.step][1];$('stageCaption').textContent=p.videoMode?'视频字幕':$('specialWorkflow').children[Object.keys(steps).indexOf(state.step)]?.textContent||steps[state.step][0];$('stageSub').textContent=steps[state.step][2];$('modeTop').textContent={local:'离线模式',default:'默认 AI',personal:'自主 AI'}[p.mode]||'● 本地';$('overallProgress').textContent=p.videoMode?`${['source','draft','revision','final'].filter(key=>videoStepDone(p,key)).length} / 4 阶段确认`:p.kind==='parameter'?`${p.segments.filter(t=>t.final.trim()).length} / 1 张表完成`:`${p.segments.filter(finalIsConfirmed).length} / ${p.segments.length} 段完成`;
  document.querySelectorAll('[data-step]').forEach(b=>b.classList.toggle('active',b.dataset.step===state.step));for(const key of ['source','draft','revision','final']){let num={source:'source',draft:'draft',revision:'revision',final:'final'}[key];$('state-'+key).textContent= p.videoMode?(videoStepDone(p,key)?'✓':'·'):key==='source'?(isTextProject(p)?sourceIsLocked(p):p.segments.some(x=>x.source.trim()))?'✓':'·': key==='draft'?p.segments.some(x=>x.draft.trim())?'✓':'·':key==='revision'?p.segments.some(x=>x.revision.trim())?'✓':'·':p.segments.some(finalIsConfirmed)?'✓':'·';$('state-'+key).classList.toggle('done',$('state-'+key).textContent==='✓');}
  $('segmentCount').textContent=p.kind==='parameter'?'1 张参数表':p.segments.length+' 段';$('segmentList').innerHTML=p.segments.map((x,i)=>`<button class="segment-item ${x.id===s.id?'active':''}" data-sid="${E(x.id)}"><strong><span>段落 ${String(i+1).padStart(2,'0')}</span><span>${E(status(x))}</span></strong><small>${E(x.source.slice(0,80)||'输入原文…')}</small></button>`).join('');$('addSegment').disabled=busy||isTextProject(p)&&sourceIsLocked(p);
  $('removeSegment').disabled=$('addSegment').disabled||p.segments.length===1;
@@ -934,6 +937,13 @@ function renderRevision(){
  if($('runReview'))$('runReview').onclick=runReview;
  if($('lockRevision'))$('lockRevision').onclick=lockRevision;
  bindSentenceReview(s,locked);
+ if(!locked&&sentenceReviewReady(s)&&!reviewSetupOpen){
+  window.Atmosphere?.sentence(s);
+  const focus=document.createElement('button');focus.className='btn';focus.id='focusReview';
+  const label=()=>focus.textContent=document.body.classList.contains('th-focus-mode')?'退出专注':'专注审校';
+  label();focus.onclick=()=>{$('railFocus').click();label()};
+  $('stageActions').prepend(focus);
+ }
  if(locked){const bar=document.querySelector('.summary-panel .review-options');
   if(bar){const b=document.createElement('button');b.className='btn small';b.textContent='重新逐句审校';
    b.onclick=()=>reopenTextStage('revision');

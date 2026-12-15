@@ -52,3 +52,10 @@ body .media-stage:is(:fullscreen,:-webkit-full-screen) video{max-height:none!imp
 body .fullscreen-stage-button{background:#0b181cbb!important;color:#f0faf7!important}
 
 }
+@property --frame-tone{syntax:"<color>";inherits:true;initial-value:#29887a}
+:root{transition:--frame-tone 1.5s ease}
+@layer studio{
+html body.prism-subtitle{background:radial-gradient(ellipse at 22% 24%,color-mix(in srgb,var(--frame-tone) 36%,#0b181c),transparent 64%),#0e1d21!important}
+html body.prism-subtitle .preview video{box-shadow:0 15px 60px #0005!important;border-radius:14px!important}
+}
+@media(prefers-reduced-motion:reduce){:root{transition:none}}

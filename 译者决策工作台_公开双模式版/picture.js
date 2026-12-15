@@ -155,6 +155,7 @@
    const src=await get(data.key);if(!live())return;
    if(/^data:image\/(png|jpeg|webp);base64,/.test(src))try{img=await load(src)}catch{}
   }
+  window.Atmosphere?.image(img);
   const viewport=q('.picViewport'),online=p.mode!=='local';
   const modes=[...(online?[['vision','AI 识别','提取图片文字并定位文字区域']]:[]),['local','本地 OCR','在本机识别文字，图片不上传'],['manual','手动框选','自行标出文字区域并录入原文']];
   const setup=()=>{
