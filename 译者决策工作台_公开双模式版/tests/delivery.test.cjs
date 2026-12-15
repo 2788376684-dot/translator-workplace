@@ -37,3 +37,21 @@ test('quotation checks distinguish prose from code, URLs, measurements and Engli
  assert.ok(issues('Hello，world。','英语').length);
  assert.ok(issues('“Hello','英语').length);
 });
+test('picture direction follows OCR, including legacy Chinese images with English defaults',()=>{
+ const api=window.PictureStudio;
+ const p={sourceLang:'英语',targetLang:'中文',picture:{boxes:[{text:'图片识别',target:'图片识别'}]}};
+ api.inferDirection(p);
+ assert.deepEqual([p.sourceLang,p.targetLang],['中文','英语']);
+ assert.equal(api.allow(p,'revision',()=>{}),false);
+ assert.equal(api.wrongLanguage('图片识别','图片文字识别','英语'),true);
+ assert.equal(api.wrongLanguage('图片识别','Image recognition','英语'),false);
+ assert.equal(api.wrongLanguage('ISO 9001','ISO 9001','英语'),false);
+ p.picture.boxes=[{text:'Image recognition'}];
+ api.inferDirection(p);
+ assert.deepEqual([p.sourceLang,p.targetLang],['英语','中文']);
+ p.picture.boxes=[{text:'图片识别'}];p.targetLang='法语';
+ api.inferDirection(p);
+ assert.deepEqual([p.sourceLang,p.targetLang],['中文','法语']);
+ p.picture.directionSet=true;p.sourceLang='日语';api.inferDirection(p);
+ assert.equal(p.sourceLang,'日语');
+});
