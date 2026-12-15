@@ -1,5 +1,5 @@
 (()=>{
- const pending=new WeakMap();
+
  const $=id=>document.getElementById(id);
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
  const array=text=>JSON.parse(text.slice(text.indexOf('['),text.lastIndexOf(']')+1));
@@ -94,7 +94,7 @@
  }
  async function studio({p,step,draw,persist,toast,action,api,go,saveJSON,download,get,put,active,access}){
   const data=p.picture,n=stages.indexOf(step);
-  $('stageCaption').textContent=['图片识别','图文翻译','对照校对','交付导出'][n];
+  $('stageCaption').textContent=['图片翻译','图文翻译','对照校对','交付导出'][n];
   $('stageSub').textContent='';action('');
   $('stageContent').innerHTML='<div id="pictureDesk"><div class="picTools"></div><p role="status"></p><div class="picGrid"><div class="picViewport"><div class="picSurface"></div></div><aside></aside></div></div>';
   const root=$('pictureDesk'),q=s=>root.querySelector(s),bar=q('.picTools'),side=q('aside'),surface=q('.picSurface'),status=t=>q('p').textContent=t;
@@ -106,37 +106,76 @@
   }
   const tool=(...args)=>button(bar,...args);
   const file=document.createElement('input');file.type='file';file.accept='image/png,image/webp,image/jpeg';file.hidden=true;root.append(file);
-  file.onchange=async()=>{
+  file.onchange=()=>importImage(file.files[0]);
+  async function importImage(f){
    try{
-    const f=file.files[0];if(!f||!live())return;
+    file.value='';if(!f||!live()||root.inert)return;
+    if(!/^image\/(png|jpeg|webp)$/.test(f.type))return status('请选择 PNG、JPEG 或 WebP 图片。');
     if(img&&!confirm('替换原图将清除当前文字区域和译文，继续？'))return;
-    const url=URL.createObjectURL(f);let image;
+    root.inert=true;status('正在载入图片…');const url=URL.createObjectURL(f);let image;
     try{image=await load(url)}finally{URL.revokeObjectURL(url)}
     if(image.width*image.height>24000000||Math.max(image.width,image.height)>12000)throw Error('图片过大，请裁剪后上传');
     if(!live())return;
-    data.key='img:'+p.id;data.boxes=[];
-    await put(data.key,canvas(image).toDataURL());persist();if(live()){if((auto.checked||file.dataset.run)&&p.mode!=='local')pending.set(p,file.dataset.run||'ocr');draw()}
-   }catch(e){status(e.message)}
-  };
+    const key='img:'+p.id;
+    await put(key,canvas(image).toDataURL());
+    data.key=key;data.name=f.name;data.boxes=[];persist();if(live()){if(n)go('source');else draw()}
+   }catch(e){status(e.message)}finally{root.inert=false}
+  }
   if(data.key){
    const src=await get(data.key);if(!live())return;
    if(/^data:image\/(png|jpeg|webp);base64,/.test(src))try{img=await load(src)}catch{}
   }
-  const auto=document.createElement('input');auto.type='checkbox';
-  if(!n&&p.mode!=='local'){
-   const label=document.createElement('label');label.append(auto,'上传后自动在线识别');bar.append(label);
-  }
-  if(!n||!img)tool(img?'替换图片':'选择图片',()=>file.click(),!img);
-  if(!img){
-   status(data.key?'本机缺少原图，请导入完整项目备份。':'上传海报、截图或扫描件，选择在线 AI 识别或本地 OCR。支持 PNG、JPEG 和 WebP。');
-   if(p.mode!=='local'){
-    for(const [label,mode] of [['AI 翻译图片','translate'],['启动 Agent · 识别、翻译、校对','agent']])tool(label,()=>{
-     if(confirm('选择图片后会上传至视觉模型识别，再发送文字进行翻译。继续？')){file.dataset.run=mode;file.click()}
-    },mode==='agent');
-    file.oncancel=()=>delete file.dataset.run;
+  const viewport=q('.picViewport'),online=p.mode!=='local';
+  const modes=online?[['translate','AI 翻译','识别图片文字，生成可编辑的译图'],['agent','Agent 翻译与校对','逐区复核译文，标出需要确认的疑问'],['local','本地 OCR','在本机识别文字，手动翻译']]:[['local','本地 OCR','在本机识别文字，手动翻译']];
+  const setup=()=>{
+   side.replaceChildren();
+   const heading=document.createElement('h3');heading.textContent='翻译方向';side.append(heading);
+   const direction=document.createElement('div');direction.className='picDirection';side.append(direction);
+   function language(key,label){
+    const sel=document.createElement('select');sel.setAttribute('aria-label',label);
+    for(const name of new Set(['英语','中文','日语','法语','德语',p.sourceLang,p.targetLang]))sel.add(new Option(name,name));
+    sel.value=p[key];direction.append(sel);
+    sel.onchange=()=>{const other=key==='sourceLang'?'targetLang':'sourceLang';if(sel.value===p[other])p[other]=p[key];p[key]=sel.value;persist();setup()};
    }
-   if(!data.key)tool('使用参数表工具',()=>{delete p.picture;persist();draw()});return;
+   language('sourceLang','原文语言');
+   const swap=button(direction,'⇄',()=>{[p.sourceLang,p.targetLang]=[p.targetLang,p.sourceLang];persist();setup()});
+   swap.setAttribute('aria-label','交换语言');language('targetLang','译文语言');
+   const title=document.createElement('h3');title.textContent='处理方式';side.append(title);
+   const options=document.createElement('div');options.className='picModes';side.append(options);
+   const mode=modes.some(m=>m[0]===data.method)?data.method:modes[0][0];
+   for(const [key,name,tip] of modes){
+    const choice=button(options,'',()=>{data.method=key;persist();setup();side.querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+    choice.setAttribute('aria-pressed',String(key===mode));
+    choice.innerHTML='<strong>'+name+'</strong><small>'+tip+'</small>';
+   }
+   if(img){
+   const hint=document.createElement('small');hint.className='picPrivacy';
+   hint.textContent=mode==='local'?'图片保留在本机。':'点击开始后，图片将发送至在线模型。';side.append(hint);
+   const start=button(side,mode==='local'?'开始本地识别':mode==='agent'?'启动 Agent':'开始 AI 翻译',()=>task(()=>mode==='local'?recognize(false):run(mode)),true);
+   start.classList.add('picStart');
+   }
+   if(!img&&!data.key)button(side,'切换到设备参数表工具 ↗',()=>{delete p.picture;persist();draw()}).className='picSpecial';
+  };
+  if(!img){
+   root.classList.add('picEmpty');
+   viewport.innerHTML=`<div class="picDrop"><svg width="114" height="92" viewBox="0 0 120 96" fill="none" aria-hidden="true">
+   <g transform="rotate(-12 53 48)"><rect x="15" y="16" width="76" height="59" rx="7" fill="#d3e5de" stroke="#93b8aa"/></g>
+   <g transform="rotate(6 64 50)"><rect x="26" y="20" width="76" height="59" rx="7" fill="#fff" stroke="#497a6e" stroke-width="1.6"/>
+   <circle cx="49" cy="39" r="6" fill="#d6a663"/><path d="M33 66L51 50 63 59 77 40 95 61V71H33Z" fill="#9dc8b9"/><path d="M33 71L57 59 68 64 82 53 95 63V71Z" fill="#477e70"/></g>
+   <circle cx="97" cy="70" r="14" fill="#176256"/><path d="M97 63V77M90 70H104" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+   <h2>拖入图片，或粘贴截图</h2><small>PNG、JPEG、WebP</small></div>`;
+   button(q('.picDrop'),'选择图片',()=>file.click(),true);
+   viewport.ondragover=e=>{e.preventDefault();viewport.classList.add('over')};
+   viewport.ondragleave=e=>{if(!viewport.contains(e.relatedTarget))viewport.classList.remove('over')};
+   viewport.ondrop=e=>{e.preventDefault();viewport.classList.remove('over');importImage(e.dataTransfer.files[0])};
+   const paste=e=>{const f=e.clipboardData?.files[0];if(f&&live()&&!document.querySelector('dialog[open]')){e.preventDefault();importImage(f)}};
+   document.addEventListener('paste',paste);
+   const observer=new MutationObserver(()=>{if(!root.isConnected){document.removeEventListener('paste',paste);observer.disconnect()}});
+   observer.observe($('stageContent'),{childList:true});
+   if(data.key)status('本机缺少原图，请导入完整项目备份。');
+   setup();return;
   }
+  if(!n)tool('替换图片',()=>file.click());
   const W=img.width,H=img.height;
   let boxes=data.boxes;
   async function task(fn){
@@ -182,16 +221,13 @@
    list.forEach((b,i)=>{b.target=results[i];delete b.suggestion;delete b.question;b.ok=false});persist();refresh();status('翻译完成，请检查图上排版。');
   }
   if(!n){
-   if(p.mode!=='local')tool('在线 AI 识别',()=>{if(confirm('将图片发送给网站的视觉模型进行识别。继续？'))return task(()=>recognize(true))},true);
-   tool('本地 OCR',()=>task(()=>recognize(false)));
+   if(p.mode!=='local')tool('仅识别文字',()=>{if(confirm('将图片发送给网站的视觉模型进行识别。继续？'))return task(()=>recognize(true))});
+
    tool('＋ 框选文字',()=>{adding=true;status('在原图上拖动，框选一处文字。')});
   }
   async function run(mode){
-   if(!boxes.length){
-    if(!pending.has(p)&&!confirm('将原图发送给视觉模型以识别文字，继续？'))return;
-    await recognize(true);
-   }
-   if(!live()||!boxes.length||mode==='ocr')return;
+   if(!boxes.length)await recognize(true);
+   if(!live()||!boxes.length)return;
    if(!allow(p,'draft',toast))return;
    const empty=boxes.filter(b=>!b.target?.trim());
    if(empty.length)await translate(empty);
@@ -215,17 +251,18 @@
    }else go('draft');
   }
   if(n<2&&p.mode!=='local'){
-   tool('AI 翻译未译区域',()=>task(()=>run('translate')),true);
-   tool('启动 Agent · 翻译与校对',()=>task(()=>run('agent')),true);
+   tool('AI 翻译未译区域',()=>task(()=>run('translate'))).classList.add('needsBoxes');
+   tool('启动 Agent',()=>task(()=>run('agent'))).classList.add('needsBoxes');
   }
   if(n)tool('原图 / 译图',()=>{original=!original;paint()});
   tool('缩放',()=>{surface.classList.toggle('zoom')});
-  if(n<3)tool(['开始翻译 →','对照校对 →','交付导出 →'][n],()=>go(stages[n+1]),true);
+  let advance;
+  if(n<3){advance=tool(['手动翻译 →','对照校对 →','交付导出 →'][n],()=>go(stages[n+1]),true);advance.classList.add('needsBoxes');}
   else{
    tool('下载译图 PNG',()=>{if(allow(p,'final',toast))render(img,boxes,false).toBlob(blob=>blob?download(p.title+'.png',blob,'image/png'):status('生成失败，请缩小原图'))},true);
    tool('下载项目备份',saveJSON);
   }
-  surface.style.setProperty('--image-width',W+'px');
+  surface.style.setProperty('--image-width',W+'px');surface.style.setProperty('--ratio',W/H);
   function paint(){
    surface.replaceChildren(render(img,boxes,!n||original));if(n===3||original)return;
    boxes.forEach((b,i)=>{
@@ -253,9 +290,20 @@
    };
    surface.onpointerup=surface.onpointercancel=()=>{surface.onpointermove=null;if(add&&r.w<3){boxes.pop();index=Math.max(0,index-1)}persist();refresh()};
   };
+  function updateProgress(){
+   if(n!==2)return;
+   const remaining=boxes.filter(b=>!b.ok).length;
+   advance.hidden=remaining>0;
+   const heading=side.querySelector('h3');
+   if(heading)heading.textContent='文字区域  '+(index+1)+' / '+boxes.length+'　已确认 '+(boxes.length-remaining);
+   const confirmButton=side.querySelector('button.run');
+   if(confirmButton){confirmButton.hidden=!remaining;confirmButton.textContent=remaining===1&&!boxes[index].ok?'确认最后一处':'确认并转到下一处'}
+  }
   function refresh(){
    paint();side.replaceChildren();
-   if(!boxes.length)return;
+   root.classList.toggle('picSetup',!boxes.length);
+   if(!boxes.length){setup();return;}
+   const count=document.createElement('h3');count.textContent='文字区域  '+(index+1)+' / '+boxes.length+(n===2?'　已确认 '+boxes.filter(b=>b.ok).length:'');side.append(count);
    const select=document.createElement('select');boxes.forEach((b,i)=>select.add(new Option((b.ok?'✓ ':'')+(i+1)+' · '+b.text.slice(0,26),i)));
    select.value=index;select.onchange=()=>{index=+select.value;refresh()};side.append(select);
    const b=boxes[index];
@@ -265,8 +313,8 @@
     if(type==='checkbox')input.checked=!!b[key];else input.value=b[key]??defaultValue??'';
     input.readOnly=(!n?false:key==='text');input.oninput=()=>{
      b[key]=type==='checkbox'?input.checked:type==='number'?clamp(+input.value,0,400):input.value;
-     if(!type){b.ok=false;delete b.suggestion;delete b.question;if(!n){b.target='';delete b.dest}}
-     persist();paint();
+     if(!type){b.ok=false;if(!n){b.target='';delete b.dest;delete b.suggestion;delete b.question}}
+     persist();paint();updateProgress();
     };wrap.append(input);side.append(wrap);
    }
    field('原文','text');
@@ -275,10 +323,11 @@
     field('译文','target');
     if(n===1&&p.mode!=='local')button(side,'重新翻译此处',()=>task(()=>translate([b])));
     if(n===2&&b.suggestion){
-     const note=document.createElement('p');note.textContent=(b.question?'待核实 · '+b.question+' ｜ ':'')+(b.suggestion===b.target?'Agent 建议保留译文':'Agent 建议 · '+b.suggestion);side.append(note);
-     if(b.suggestion!==b.target)button(side,'采用建议',()=>{b.target=b.suggestion;b.ok=false;persist();refresh()});
+     const note=document.createElement('p');note.className='picAdvice';note.textContent=(b.question?'待核实 · '+b.question+' ｜ ':'')+(b.suggestion===b.target?'Agent 建议保留译文':'Agent 建议 · '+b.suggestion);side.append(note);
+     if(b.suggestion!==b.target)button(side,'采用建议',()=>{b.target=b.suggestion;b.ok=false;persist();refresh()}).className='picAdvice';
     }
     if(n===2)button(side,'确认并转到下一处',()=>{if(!b.target?.trim())return status('请填写译文');b.ok=true;persist();const next=boxes.findIndex(a=>!a.ok);if(next>=0)index=next;refresh();status(next<0?'已全部校对，可交付导出。':'仍有 '+boxes.filter(a=>!a.ok).length+' 处待确认。')},true);
+    updateProgress();
     const layout=document.createElement('details');layout.innerHTML='<summary>字体与排版</summary>';side.append(layout);
     field('字号 px · 0 自动适配','size','number',0);
     field('粗体','bold','checkbox');field('斜体','italic','checkbox');field('衬线体','serif','checkbox');
@@ -288,8 +337,8 @@
     while(layout.nextSibling)layout.append(layout.nextSibling);
    }else{const t=document.createElement('p');t.textContent=b.target;side.append(t)}
   }
-  status(['拖动文字框定位，拖动右下角调整范围。','原文区域自动补底，译文框可单独移动。','请检查译文和排版，逐区确认。','按原图尺寸导出 · '+W+' × '+H][n]);refresh();
-  if(pending.has(p)&&!n&&p.mode!=='local')task(()=>run(pending.get(p))).catch(e=>status(e.message)).finally(()=>pending.delete(p));
+  status(boxes.length?['拖动文字框定位，拖动右下角调整范围。','原文区域自动补底，译文框可单独移动。','请检查译文和排版，逐区确认。','按原图尺寸导出 · '+W+' × '+H][n]:(data.name||'原图')+' · '+W+' × '+H);refresh();
+
  }
  studio.allow=allow;window.PictureStudio=studio;
 })();
