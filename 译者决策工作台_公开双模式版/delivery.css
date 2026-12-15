@@ -189,3 +189,14 @@ body.atelier #pictureDesk .picDirection select{cursor:pointer;appearance:auto!im
 body.atelier #pictureDesk .picSpecial{margin-top:20px}
 body.atelier #pictureDesk .picDirection button:hover{color:#15594e!important;background:#e8f3ed!important}
 }
+@layer studio {
+body.atelier:has(#pictureDesk) .th-quick-dock{top:70px!important;bottom:auto!important;flex-direction:column-reverse!important}
+@media(max-height:760px) and (min-width:821px){
+ body.atelier #pictureDesk aside>label{margin:5px 0;gap:3px}
+ body.atelier #pictureDesk aside>label textarea{height:60px!important;min-height:50px!important}
+ body.atelier #pictureDesk aside>p{margin:6px 0;padding:8px;font-size:13px}
+ body.atelier #pictureDesk aside>button.run{margin:4px 0 8px}
+ body.atelier #pictureDesk .picModes button{padding-block:8px!important}
+ body.atelier #pictureDesk .picDirection{margin-bottom:14px}
+}
+}
