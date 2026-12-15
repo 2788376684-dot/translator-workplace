@@ -81,7 +81,7 @@
 <link id="th-experience-style" rel="stylesheet" href="/transhelper-experience.css?v=3">
 <link rel="stylesheet" href="/studio.css?v=3">
 <link rel="stylesheet" href="/delivery.css?v=picture-3">
-<link rel="stylesheet" href="/ambience.css">
+<link rel="stylesheet" href="/ambience.css?v=quiet">
 <script defer src="/word-view.js"></script>
 <script defer src="/picture.js?v=ambient-5"></script>
 <script defer src="/studio.js?v=4"></script>
@@ -162,7 +162,7 @@
 <script src="/agent-engine.js?v=shared-workflow"></script>
 <script src="/translation-preparation.js?v=direct-sources"></script>
 <script src="/agent-workspace.js?v=log-full"></script>
-<script src="/ambience.js"></script>
+<script src="/ambience.js?v=quiet"></script>
 <script>'use strict';(()=>{
 const $=id=>document.getElementById(id),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id=()=>Math.random().toString(36).slice(2)+Date.now().toString(36),time=()=>new Date().toLocaleString('zh-CN',{hour12:false}),norm=t=>String(t??'').normalize('NFKC').replace(/\s+/g,' ').toLowerCase().trim();
@@ -493,7 +493,7 @@ function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.a
  $('stageContent').inert=agentSession?.project===p;
  $('stageActions').inert=agentSession?.project===p;
  knowledge?.renderPanel();
- if(projectEntry){renderProjectEntry();return;}
+ if(projectEntry){renderProjectEntry();window.Atmosphere?.entryArt();return;}
  if(!hasBrief(p)){
   $('agentExecution').hidden=true;
   $('stageActions').replaceChildren();$('stageContent').replaceChildren();$('stageCaption').textContent='项目设置';
@@ -505,11 +505,12 @@ function draw(){hideVideoWorkspace();normalizeState();document.querySelector('.a
   return;
  }
 
- if(p.videoMode){renderVideoStage(p);return;}if(p.localization&&window.TWLocalization){window.TWLocalization({p,s,step:state.step,$,E,newSeg,draw,persist,toast,api,withBusy,download,saveJSON,go,time,isCurrent:()=>proj()===p&&seg()===s});return;}if(state.step==='source')renderSource();else if(state.step==='draft')renderDraft();else if(state.step==='revision')renderRevision();else renderFinal();installStageAI();fitTextareas();
+ if(p.videoMode){renderVideoStage(p);return;}if(p.localization&&window.TWLocalization){window.TWLocalization({p,s,step:state.step,$,E,newSeg,draw,persist,toast,api,withBusy,download,saveJSON,go,time,isCurrent:()=>proj()===p&&seg()===s});return;}if(state.step==='source')renderSource();else if(state.step==='draft')renderDraft();else if(state.step==='revision')renderRevision();else renderFinal();installStageAI();fitTextareas();if(isTextProject(p)&&state.step==='source')window.Atmosphere?.tools(state.step);
  if(isTextProject(p)&&['draft','revision','final'].includes(state.step)&&!agentSession){
   const btn=document.createElement('button');btn.className='btn';btn.id='wordPreview';btn.textContent='Word 预览';
   btn.onclick=()=>WordView.open({p,step:state.step,persist,draw,toast,exportFile,finalIsConfirmed,unresolvedHigh,time});
   $('stageActions').insertBefore(btn,$('stageActions').querySelector('.primary'));
+  window.Atmosphere?.tools(state.step);
  }}
 async function go(step){if(proj().picture&&!PictureStudio.allow(proj(),step,toast))return;if(agentSession)return toast('请先暂停 Agent。');if(step!=='source'&&isTextProject(proj())&&!sourceIsLocked(proj()))return toast('请在译前准备页完成并锁定资料。');if(proj().kind==='parameter'&&state.step==='source'&&step!=='source'&&$('paramFrame')){const ok=await paramCapture(true);if(!ok)return;}state.step=step;$('stageAI').hidden=true;draw();persist();}
 function renderProjectEntry(){

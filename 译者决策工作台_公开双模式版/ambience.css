@@ -3,35 +3,35 @@
 @layer studio {
 body.atelier .app{--rail:80px!important;--glass:inset 0 1px #ffffff28,0 8px 30px #0016111c;--haze:color-mix(in srgb,var(--ambient) 25%,#0a191d);background:radial-gradient(ellipse at 72% -10%,var(--ambient),transparent 53%),linear-gradient(128deg,var(--haze),#09191d 62%,var(--haze))!important}
 body.atelier .app>.content{background:none!important;padding:0 12px 12px 0!important}
-body.atelier .app>.sidebar{margin:12px auto!important;height:calc(100dvh - 24px)!important;width:56px!important;border-radius:28px!important;background:#e2fff014!important;box-shadow:var(--glass)!important;border:1px solid #dcfff41f!important;backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);gap:5px!important;overflow-y:auto!important;scrollbar-width:none}
+body.atelier .app>.sidebar{margin:12px auto!important;height:calc(100dvh - 24px)!important;width:56px!important;border-radius:28px!important;background:none!important;box-shadow:none!important;border:0!important;gap:5px!important;overflow-y:auto!important;scrollbar-width:none}
 body.atelier .sidebar [data-rail]:not([hidden]){border-radius:50%!important;height:38px!important;width:38px!important;transition:background .2s,transform .2s!important}
 body.atelier .sidebar [data-rail]:hover{transform:scale(1.06);background:#ffffff20!important}
 body.atelier .sidebar .th-brand-symbol{border-radius:50%!important}
 body.atelier .app .studio-head{background:none!important;padding:0 4px!important;min-height:66px!important;gap:8px!important;overflow:visible!important}
 body.atelier .app .studio-head>svg{opacity:.12!important}
-body.atelier .app .studio-head :is(.studio-project,.studio-status,#specialWorkflow:not([hidden]),#th-top-flow:not([hidden])){background:#03191550!important;border-radius:32px!important;box-shadow:var(--glass)!important;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);border:1px solid #ffffff26!important;min-height:42px!important;padding:2px 10px!important}
+body.atelier .app .studio-head :is(.studio-project,.studio-status,#specialWorkflow:not([hidden]),#th-top-flow:not([hidden])){background:none!important;box-shadow:none!important;border:0!important;min-height:42px!important;padding:2px 6px!important}
 body.atelier .app .studio-head .studio-status:has(#modeTop[hidden]):has(#workflowModeSwitch[hidden]){box-shadow:none!important;border:0!important;background:none!important}
 body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow):not([hidden]){padding:3px!important;isolation:isolate}
 body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow) button{height:34px!important;font-size:13px!important;border-radius:22px!important;box-shadow:none!important;color:#d2e6e2!important;transition:color .2s!important;position:relative!important}
 body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow) button:is(.active,[aria-current=step]){color:white!important;font-weight:650!important}
-body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow)::after{content:''!important;position:absolute!important;z-index:-1!important;top:3px!important;left:3px!important;width:calc(25% - 1.5px)!important;height:calc(100% - 6px)!important;background:linear-gradient(150deg,#e8fffc45,#beffe522)!important;box-shadow:inset 0 1px #ffffff52,0 2px 8px #001c1824!important;border-radius:22px!important;transform:translateX(calc(var(--step,0)*100%))!important;transition:transform .32s cubic-bezier(.22,.9,.23,1)!important}
+body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow)::after{content:''!important;position:absolute!important;z-index:-1!important;top:auto!important;bottom:1px!important;left:3px!important;width:calc(25% - 1.5px)!important;height:2px!important;background:linear-gradient(90deg,transparent 24%,#c0efde 24% 76%,transparent 76%)!important;box-shadow:none!important;transform:translateX(calc(var(--step,0)*100%))!important;transition:transform .32s cubic-bezier(.22,.9,.23,1)!important}
 body.atelier .app>.content>.main{border-radius:20px!important;box-shadow:0 10px 45px #00181430!important;scrollbar-width:thin;scrollbar-color:#809d9466 transparent}
 body.atelier .app:not(.video-source)>.content>.main{background:linear-gradient(155deg,color-mix(in srgb,var(--ambient) 5%,#fafbf8),#fafaf7 36%)!important}
 body.atelier .app.parameter-view .main #pictureDesk .picViewport{background-color:color-mix(in srgb,var(--ambient) 13%,#eff3f1)!important;background-image:radial-gradient(#25413d20 .75px,transparent 1px),radial-gradient(ellipse at 60% 65%,color-mix(in srgb,var(--ambient) 24%,transparent),transparent 76%)!important;background-size:16px 16px,100% 100%!important}
 body.atelier .app.video-source>.content>.main,body.atelier .app.video-source .main #videoWorkspace{background:linear-gradient(145deg,var(--haze),#0b191e)!important}
 body.atelier .app .main .stagebar .btn{border-radius:24px!important;transition:background .18s,transform .18s!important}
 body.atelier .app .main .stagebar .btn:active{transform:scale(.96)}
-body.atelier .app .main .stagebar .primary{padding-inline:18px!important}
+body.atelier .app .main .stagebar #stageActions .primary{padding:8px 0 8px 10px!important;color:#105d50!important;font-weight:650!important;background:none!important}
+body.atelier .app .main .stagebar #stageActions .primary::after{content:' →';display:inline-block;margin-left:7px;transition:transform .2s}
+body.atelier .app .main .stagebar #stageActions .primary:hover::after{transform:translateX(4px)}
 body.atelier .app.project-entry .main .project-choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8vh auto 28px!important;max-width:1030px}
-body.atelier .app.project-entry .main .entry-type{display:flex!important;align-items:flex-start!important;justify-content:flex-end!important;gap:6px!important;flex-direction:column!important;min-height:clamp(200px,36vh,350px)!important;border-radius:22px!important;padding:24px!important;border:0!important;overflow:hidden;position:relative;isolation:isolate;color:white!important;background:radial-gradient(ellipse at 78% 0%,var(--cover,#589c89),transparent 73%),linear-gradient(135deg,#274d45,#092022)!important;box-shadow:0 12px 28px #0d30221a!important;transition:transform .28s ease!important}
-body.atelier .app.project-entry .main .entry-type:nth-child(2){--cover:#b99373;background-color:#583a27!important}
-body.atelier .app.project-entry .main .entry-type:nth-child(3){--cover:#667abc}
-body.atelier .app.project-entry .main .entry-type::before{content:'';position:absolute;inset:-15% -30% 19% 7%;background:repeating-radial-gradient(ellipse at 75% 15%,transparent 0 8px,#ffffff35 9px,transparent 10px);transform:rotate(-24deg);mask-image:linear-gradient(black,transparent);z-index:-1}
-body.atelier .app.project-entry .main .entry-type:nth-child(2)::before{transform:rotate(32deg)}
-body.atelier .app.project-entry .main .entry-type:nth-child(3)::before{transform:rotate(95deg)}
-body.atelier .app.project-entry .main .entry-type:hover{transform:translateY(-5px)}
-body.atelier .app.project-entry .main .entry-type strong{font-size:26px!important;color:white!important}
-body.atelier .app.project-entry .main .entry-type span{font-size:13px!important;color:#e4f1ec!important}
+body.atelier .app.project-entry .main .project-choices .entry-type{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;flex-direction:column!important;min-height:0!important;padding:0 10px 22px!important;border-radius:0!important;border:0!important;position:relative;color:#203633!important;background:none!important;box-shadow:none!important;text-align:left!important}
+body.atelier .app.project-entry .main .entry-type strong{font-size:22px!important;line-height:1.45!important;font-weight:600!important;color:#193b36!important}
+body.atelier .app.project-entry .main .entry-type strong::after{content:'↗';display:inline-block;font:17px system-ui;color:#6b938b;margin-left:11px;transition:transform .22s}
+body.atelier .app.project-entry .main .entry-type:is(:hover,:focus-visible) strong::after{transform:translate(3px,-3px)}
+body.atelier .app.project-entry .main .entry-type span{font-size:14px!important;color:#566d67!important}
+.entryArt{display:block;width:100%;height:auto;pointer-events:none;overflow:visible;margin-bottom:14px;transition:transform .42s cubic-bezier(.22,.75,.25,1)}
+.entry-type:is(:hover,:focus-visible) .entryArt{transform:translateY(-5px) scale(1.035)}
 body.atelier.th-focus-mode .app:not(.parameter-view)>.content{padding:0 6px 6px!important}
 body.atelier.th-focus-mode .app:not(.parameter-view) .studio-head{min-height:40px!important;height:40px!important}
 body.atelier.th-focus-mode .app .studio-head :is(.studio-project,.studio-status,#th-top-flow:not([hidden])){min-height:28px!important;padding:1px 4px!important;box-shadow:none!important}
@@ -51,7 +51,7 @@ body.atelier .app:has(#agentPlayer:not([hidden])) .main .lyricActions{bottom:98p
 body.atelier:has(#agentPlayer:not([hidden])) #th-ai-progress,body.atelier.th-focus-mode:has(.lyricBody) #th-ai-progress{display:none!important}
 body.atelier .app .main #agentExecution:not([open]):not([hidden]):has(~.workgrid) {margin-block:0!important}
 body.atelier .app:has(#agentPlayer:not([hidden])) .main #agentExecution:not([open]){display:none!important}
-body.atelier .th-quick-toggle{border-radius:30px!important;box-shadow:0 4px 16px #122f261a!important}
+body.atelier .th-quick-toggle{border-radius:9px!important;background:color-mix(in srgb,#fafaf7 78%,transparent)!important;box-shadow:none!important;backdrop-filter:blur(10px)}
 body.atelier #wordSheet[open],body.atelier #newDialog[open]{animation:sheetIn .25s ease-out}
 @media(max-width:1130px){
  body.atelier .app .studio-head #saveIndicator{display:none!important}
@@ -64,7 +64,7 @@ body.atelier #wordSheet[open],body.atelier #newDialog[open]{animation:sheetIn .2
 }
 @media(max-width:700px){
  body.atelier .app.project-entry .main .project-choices{grid-template-columns:1fr!important;margin:0 auto!important}
- body.atelier .app.project-entry .main .entry-type{min-height:122px!important}
+
  body.atelier .app .studio-head{overflow-x:auto!important;scrollbar-width:none}
  body.atelier .app{--rail:56px!important}
  body.atelier .app>.sidebar{width:45px!important}
@@ -163,4 +163,51 @@ body.atelier.th-focus-mode .app.immersive-review .main:has(.lyricBody) .review-c
  body.atelier .app.text-workspace:has(#translationPrep) .prep-toggle{display:inline-flex!important}
  body.atelier .app.text-workspace .main .stagebar{flex-wrap:wrap!important;gap:4px!important}
 }
+}
+@layer studio{
+body.atelier .app .main .inlineTools{position:relative!important;z-index:56!important;overflow:visible!important}
+.inlineTools summary{display:flex;align-items:center;gap:6px;cursor:pointer;font:500 13px/1.5 system-ui;color:#3b5851;list-style:none;padding:7px 10px}
+.inlineTools summary::-webkit-details-marker{display:none}
+.inlineTools summary::after{content:'';width:5px;height:5px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.4px 1.4px 0;margin-top:-3px}
+.inlineTools[open] summary::after{transform:rotate(225deg);margin-top:3px}
+body.atelier .app .main .inlineTools>div{position:absolute;right:0;top:100%;display:grid;width:max-content;min-width:152px;padding:6px;border-radius:13px;background:#fffffff5;backdrop-filter:blur(24px);box-shadow:0 6px 36px #1b362822,0 0 0 1px #124d3210}
+body.atelier .app .main .inlineTools>div button.btn{border-radius:8px!important;text-align:left!important;justify-content:flex-start!important}
+body.atelier .app .main .stagebar #stageActions>button:not(.primary):hover,.inlineTools summary:hover{background:transparent!important;color:#096653!important}
+body.atelier .app .main .stagebar #stageActions>button:not(.primary){font-weight:450!important}
+body.atelier .app .studio-head :is(#th-top-flow,#specialWorkflow) button:hover{color:white!important}
+body.atelier .app .sidebar [data-rail]:not(:hover){color:#c0dad5!important}
+body.atelier .app .main .th-sentence-nav .btn{background:none!important;border-radius:0!important;font-variant-numeric:tabular-nums}
+body.atelier .app .main .th-sentence-nav .btn.th-current-sentence{color:#126455!important;font-weight:700!important;box-shadow:inset 0 -2px #328272!important}
+body.atelier:not(.th-focus-mode) .app .main #stageContent .lyricActions button[data-sentence-action]{background:none!important;border:0!important;border-radius:5px!important;font-weight:500!important;color:#36564e!important}
+body.atelier:not(.th-focus-mode) .app .main #stageContent .lyricActions button[data-sentence-action=accept]{padding-left:0!important;color:#0c6756!important;font-weight:650!important}
+body.atelier:not(.th-focus-mode) .app .main #stageContent .lyricActions button[data-sentence-action]:is(:hover,.primary){color:#0b5948!important;text-decoration:underline;text-underline-offset:6px}
+body.atelier .app .main #stageContent .summary-panel .pill,body.atelier .app .main #stageContent .tw-card .pill{background:none!important;padding-inline:3px!important}
+body.atelier .app .main #stageContent .summary-panel .pill::before{content:'•';margin-right:5px}
+body.atelier .main #deliveryTabs button[aria-pressed=true]{background:none!important;border-color:#185e51!important}
+body.atelier #newDialog .mode-grid .mode-card,body.atelier .dialog .mode-grid .mode-card{border:none!important;box-shadow:none!important;background:transparent!important;cursor:pointer}
+body.atelier #newDialog .mode-grid .mode-card:has(input:checked),body.atelier .dialog .mode-grid .mode-card:has(input:checked){color:#136352!important}
+body.atelier #newDialog .mode-grid .mode-card:not(:has(input:checked)) strong{font-weight:400!important;color:#53665f!important}
+body.atelier #newDialog .mode-grid .mode-card:hover strong{color:#105d50!important}
+body.atelier #pictureDesk aside .picModes{gap:0}
+body.atelier #pictureDesk aside .picModes button[aria-pressed]{border:0!important;background:none!important;border-radius:0!important;padding-left:2px!important;padding-right:24px!important;transition:color .2s!important}
+body.atelier #pictureDesk aside .picModes button[aria-pressed]+button{border-top:1px solid #153e3114!important}
+body.atelier #pictureDesk aside .picModes button[aria-pressed]::before{content:none}
+body.atelier #pictureDesk aside .picModes button[aria-pressed=true]::after{content:'✓';position:absolute;right:3px;top:12px;color:#116753;font-size:17px}
+body.atelier #pictureDesk aside .picModes button[aria-pressed=false] strong{font-weight:500}
+body.atelier #pictureDesk aside .picModes button[aria-pressed=true] strong{color:#0b6656;font-weight:650}
+body.atelier #pictureDesk aside :is(select,textarea){border:0!important;border-bottom:1px solid #c7d8d1!important;background:none!important;border-radius:0!important;padding-inline:0!important}
+body.atelier #pictureDesk aside :is(select,textarea):focus{border-color:#1a7663!important}
+body.atelier #pictureDesk .picDrop button.run,body.atelier #pictureDesk .picTools button.run{background:none!important;color:#105d50!important;font-weight:650!important}
+body.atelier #pictureDesk .picDrop button.run::after{content:' ↑'}
+body.atelier #pictureDesk .picDrop button.run:hover,body.atelier #pictureDesk .picTools button.run:hover{text-decoration:underline;text-underline-offset:5px}
+body.atelier #pictureDesk aside button.picStart,body.atelier #pictureDesk aside>button.run{border-radius:10px!important}
+body.atelier .app .main #stageContent .review-suggestion{border-radius:8px!important}
+body.atelier .app :is(button,summary,a):focus-visible{outline:2px solid #55bda6!important;outline-offset:3px!important}
+@media(max-width:700px){
+ body.atelier .app.project-entry .main .project-choices .entry-type{display:grid!important;grid-template-columns:minmax(74px,30%) 1fr;align-items:center!important;gap:3px 18px!important;padding:10px 0!important}
+ .entryArt{grid-row:1/3;margin:0}
+ body.atelier .app.project-entry .main .entry-type strong{align-self:end}
+ body.atelier .app.project-entry .main .entry-type span{align-self:start}
+}
+@media(prefers-reduced-motion:reduce){.entryArt,.entry-type strong::after{transition:none!important}}
 }

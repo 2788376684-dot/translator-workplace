@@ -59,3 +59,9 @@ html body.prism-subtitle{background:radial-gradient(ellipse at 22% 24%,color-mix
 html body.prism-subtitle .preview video{box-shadow:0 15px 60px #0005!important;border-radius:14px!important}
 }
 @media(prefers-reduced-motion:reduce){:root{transition:none}}
+@layer studio{
+html body.prism-subtitle .tools :is(#autoAll,#mediaBtn,#translateAI){background:none!important;color:#b2edda!important;border:none!important;box-shadow:none!important}
+html body.prism-subtitle .tools #autoAll:before{content:'✧';margin-right:6px}
+html body.prism-subtitle .tools :is(#autoAll,#mediaBtn,#translateAI):hover{color:white!important;text-decoration:underline;text-underline-offset:5px}
+html body.prism-subtitle .tools .tool-group+.tool-group{padding-left:12px!important;border-left:1px solid #ffffff20!important}
+}
