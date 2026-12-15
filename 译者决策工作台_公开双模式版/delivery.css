@@ -95,3 +95,52 @@ body.atelier[data-reading] :is(#agentExecution li,#agentExecution dd,#agentExecu
 .atelier #th-ai-progress :is(.th-ai-progress-dot,.th-ai-progress-fill){background:var(--signal)!important;box-shadow:none!important}
 .atelier #th-ai-progress .th-ai-progress-close{background:transparent!important;color:#175c50!important;border:none!important}
 }
+
+@layer studio {
+body.atelier #newDialog{width:min(590px,94vw)!important;max-height:94dvh!important}
+body.atelier #newDialog :is(.modal-head,.modal-foot){padding:12px 20px!important}
+body.atelier #newDialog .modal-body{padding:14px 20px!important;gap:12px!important}
+body.atelier #newDialog .new-mode{margin:12px 0 0!important}
+body.atelier #newDialog .mode-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-top:5px!important}
+body.atelier #newDialog .mode-card{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;min-height:44px!important;gap:7px!important;padding:8px 3px!important;cursor:pointer}
+body.atelier #newDialog .mode-card small{display:none!important}
+body.atelier #newDialog .mode-card strong{font-size:13px!important}
+body.atelier #newDialog .mode-card input{flex:none;width:13px!important;margin:0!important}
+body.atelier .app .main #translationPrep :is(textarea[data-brief],#briefNotes){display:block!important;width:100%!important;min-height:32px!important;max-height:none!important;resize:none!important;overflow:hidden!important;line-height:1.55!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;padding:5px 0!important}
+body.atelier .app .main #translationPrep .prep-grid:has([data-brief]){grid-template-columns:1fr!important;gap:8px!important}
+body.atelier .main .parallel-hit{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:baseline}
+body.atelier .main .parallel-hit label{display:flex!important;align-items:center;gap:4px;cursor:pointer;color:#186657}
+body.atelier .main .parallel-hit input{appearance:auto!important;width:16px!important;height:16px!important;accent-color:#186657}
+.parallel-hit a{color:#155e55;overflow-wrap:anywhere}
+.parallel-hit p{grid-column:2;margin:0}
+.prompt-context{margin:10px 0;color:#365950;font-size:13px;line-height:1.65}
+.prompt-context summary,#pictureDesk summary{cursor:pointer;font-weight:600}
+.prompt-context div{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;background:#eff4ef;max-height:175px;overflow:auto}
+body.atelier .app .main #stageContent .tw-card .review-options:has([data-sentence-action]){position:sticky!important;top:0!important;bottom:auto!important;margin:0!important;padding:6px 0!important;gap:6px!important;justify-content:flex-start!important;background:#fafaf7!important;z-index:4!important}
+body.atelier .app .main #stageContent .tw-card :is(.pane-top,.source-ref,.review-options:has(#sentencePrev)){padding:3px 0!important;margin:0!important;min-height:0!important}
+body.atelier .app .main #stageContent .tw-card .source-ref>div{margin:0!important;padding:3px 0!important;max-height:18vh;overflow:auto}
+body.atelier .main #stageContent [data-sentence-action]{border:1px solid #c6dbd2!important;background:#edf4ef!important}
+body.atelier .main #stageContent [data-sentence-action=accept]{background:#d5eae2!important}
+body.atelier .main #stageContent .review-options #lockRevision{display:none!important}
+body.atelier .main #deliveryTabs:not([hidden]){display:flex!important;gap:4px;margin:8px 0 14px;border-bottom:1px solid #d4dfda}
+#deliveryTabs button{cursor:pointer;border:0;background:transparent;color:#516963;font-size:14px;padding:10px 18px;font-weight:600}
+#deliveryTabs button[aria-pressed=true]{color:#145d50;background:#e5f1eb;border-bottom:2px solid #176758}
+body.atelier .main #deliveryTabs:not([hidden])+#agentExecution>summary{display:none!important}
+body.atelier.th-focus-mode .app .studio-head{height:32px!important;min-height:32px!important;padding:0 12px!important}
+body.atelier.th-focus-mode .app .studio-head :is(svg,#saveIndicator,#newProject,#modeTop){display:none!important}
+body.atelier.th-focus-mode .app .studio-head :is(button,select,#th-top-flow,#specialWorkflow){height:28px!important;min-height:0!important;font-size:12px!important;padding-block:0!important}
+body.atelier #pictureDesk .picTools{align-items:center;gap:7px}
+body.atelier #pictureDesk .picGrid:has(.picSurface:empty){display:none}
+body.atelier #pictureDesk:has(.picSurface:empty){display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:55vh;background:#eff4ef;padding:24px}
+body.atelier #pictureDesk:has(.picSurface:empty) .picTools{justify-content:center}
+body.atelier #pictureDesk:has(.picSurface:empty) .picTools label{order:2;flex-basis:100%;text-align:center}
+body.atelier #pictureDesk .picGrid{gap:16px}
+body.atelier #pictureDesk aside{max-height:68vh;overflow:auto}
+body.atelier #pictureDesk details{padding:12px 0;border-top:1px solid #cbdad2}
+body.atelier #pictureDesk details[open]{display:flex;flex-wrap:wrap;gap:8px}
+body.atelier #pictureDesk summary{width:100%}
+}
+@layer studio {
+body.atelier .main #stageContent .tw-card .review-comparison:not(:has(.review-suggestion)){grid-template-columns:1fr!important}
+body.atelier .main #stageContent .tw-card .pane-content:has(#sentenceCustom) label:has(#translatorReason){display:block;margin-top:8px}
+}

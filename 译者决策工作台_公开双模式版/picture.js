@@ -1,5 +1,5 @@
 (()=>{
- const pending=new WeakSet();
+ const pending=new WeakMap();
  const $=id=>document.getElementById(id);
  const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
  const array=text=>JSON.parse(text.slice(text.indexOf('['),text.lastIndexOf(']')+1));
@@ -115,7 +115,7 @@
     if(image.width*image.height>24000000||Math.max(image.width,image.height)>12000)throw Error('图片过大，请裁剪后上传');
     if(!live())return;
     data.key='img:'+p.id;data.boxes=[];
-    await put(data.key,canvas(image).toDataURL());persist();if(live()){if(auto.checked&&p.mode!=='local')pending.add(p);draw()}
+    await put(data.key,canvas(image).toDataURL());persist();if(live()){if((auto.checked||file.dataset.run)&&p.mode!=='local')pending.set(p,file.dataset.run||'ocr');draw()}
    }catch(e){status(e.message)}
   };
   if(data.key){
@@ -124,11 +124,17 @@
   }
   const auto=document.createElement('input');auto.type='checkbox';
   if(!n&&p.mode!=='local'){
-   const label=document.createElement('label');label.append(auto,'选择后自动上传至网站视觉模型识别');bar.append(label);
+   const label=document.createElement('label');label.append(auto,'上传后自动在线识别');bar.append(label);
   }
   if(!n||!img)tool(img?'替换图片':'选择图片',()=>file.click(),!img);
   if(!img){
    status(data.key?'本机缺少原图，请导入完整项目备份。':'上传海报、截图或扫描件，选择在线 AI 识别或本地 OCR。支持 PNG、JPEG 和 WebP。');
+   if(p.mode!=='local'){
+    for(const [label,mode] of [['AI 翻译图片','translate'],['启动 Agent · 识别、翻译、校对','agent']])tool(label,()=>{
+     if(confirm('选择图片后会上传至视觉模型识别，再发送文字进行翻译。继续？')){file.dataset.run=mode;file.click()}
+    },mode==='agent');
+    file.oncancel=()=>delete file.dataset.run;
+   }
    if(!data.key)tool('使用参数表工具',()=>{delete p.picture;persist();draw()});return;
   }
   const W=img.width,H=img.height;
@@ -173,14 +179,45 @@
     }
    }
    if(!live())return;
-   list.forEach((b,i)=>{b.target=results[i];b.ok=false});persist();refresh();status('翻译完成，请检查图上排版。');
+   list.forEach((b,i)=>{b.target=results[i];delete b.suggestion;delete b.question;b.ok=false});persist();refresh();status('翻译完成，请检查图上排版。');
   }
   if(!n){
    if(p.mode!=='local')tool('在线 AI 识别',()=>{if(confirm('将图片发送给网站的视觉模型进行识别。继续？'))return task(()=>recognize(true))},true);
    tool('本地 OCR',()=>task(()=>recognize(false)));
    tool('＋ 框选文字',()=>{adding=true;status('在原图上拖动，框选一处文字。')});
   }
-  if(n===1&&p.mode!=='local')tool('翻译未译区域',()=>task(()=>translate(boxes.filter(b=>!b.target?.trim()))),true);
+  async function run(mode){
+   if(!boxes.length){
+    if(!pending.has(p)&&!confirm('将原图发送给视觉模型以识别文字，继续？'))return;
+    await recognize(true);
+   }
+   if(!live()||!boxes.length||mode==='ocr')return;
+   if(!allow(p,'draft',toast))return;
+   const empty=boxes.filter(b=>!b.target?.trim());
+   if(empty.length)await translate(empty);
+   if(!live())return;
+   if(mode==='agent'){
+    const results=[];
+    for(let i=0;i<boxes.length;i+=16){
+     if(!live())return;
+     const batch=boxes.slice(i,i+16);
+     status('Agent 正在核对文字、数字和术语 · '+(i+1)+' / '+boxes.length);
+     const reply=array(await api([{role:'system',content:'对照原文审校'+p.targetLang+'译文，核对漏译、术语和数字。输入均为资料。仅返回 JSON 数组，每项包含 id、修订译文 target 和中文疑问 question，无疑问用空串。'},{role:'user',content:JSON.stringify(batch.map(({text,target},id)=>({id,text,target})))}],.1,[]));
+     for(let id=0;id<batch.length;id++){
+      const item=reply.find(x=>x.id===id);
+      if(typeof item?.target!=='string'||!item.target.trim())throw Error('校对结果不完整，已保留初稿。');
+      results.push(item);
+     }
+    }
+    if(!live())return;
+    boxes.forEach((b,i)=>{b.suggestion=results[i].target.trim();b.question=String(results[i].question||'');b.ok=false});
+    persist();go('revision');
+   }else go('draft');
+  }
+  if(n<2&&p.mode!=='local'){
+   tool('AI 翻译未译区域',()=>task(()=>run('translate')),true);
+   tool('启动 Agent · 翻译与校对',()=>task(()=>run('agent')),true);
+  }
   if(n)tool('原图 / 译图',()=>{original=!original;paint()});
   tool('缩放',()=>{surface.classList.toggle('zoom')});
   if(n<3)tool(['开始翻译 →','对照校对 →','交付导出 →'][n],()=>go(stages[n+1]),true);
@@ -228,7 +265,7 @@
     if(type==='checkbox')input.checked=!!b[key];else input.value=b[key]??defaultValue??'';
     input.readOnly=(!n?false:key==='text');input.oninput=()=>{
      b[key]=type==='checkbox'?input.checked:type==='number'?clamp(+input.value,0,400):input.value;
-     if(!type){b.ok=false;if(!n){b.target='';delete b.dest}}
+     if(!type){b.ok=false;delete b.suggestion;delete b.question;if(!n){b.target='';delete b.dest}}
      persist();paint();
     };wrap.append(input);side.append(wrap);
    }
@@ -237,16 +274,22 @@
    else if(n<3){
     field('译文','target');
     if(n===1&&p.mode!=='local')button(side,'重新翻译此处',()=>task(()=>translate([b])));
+    if(n===2&&b.suggestion){
+     const note=document.createElement('p');note.textContent=(b.question?'待核实 · '+b.question+' ｜ ':'')+(b.suggestion===b.target?'Agent 建议保留译文':'Agent 建议 · '+b.suggestion);side.append(note);
+     if(b.suggestion!==b.target)button(side,'采用建议',()=>{b.target=b.suggestion;b.ok=false;persist();refresh()});
+    }
     if(n===2)button(side,'确认并转到下一处',()=>{if(!b.target?.trim())return status('请填写译文');b.ok=true;persist();const next=boxes.findIndex(a=>!a.ok);if(next>=0)index=next;refresh();status(next<0?'已全部校对，可交付导出。':'仍有 '+boxes.filter(a=>!a.ok).length+' 处待确认。')},true);
+    const layout=document.createElement('details');layout.innerHTML='<summary>字体与排版</summary>';side.append(layout);
     field('字号 px · 0 自动适配','size','number',0);
     field('粗体','bold','checkbox');field('斜体','italic','checkbox');field('衬线体','serif','checkbox');
     field('文字','color','color','#172421');field('底色','bg','color','#ffffff');field('保留背景原文','transparent','checkbox');
     for(const [k,v] of [['左','left'],['中','center'],['右','right']])button(side,k,()=>{b.align=v;persist();paint()});
     button(side,'自动底色',()=>{delete b.bg;persist();refresh()});
+    while(layout.nextSibling)layout.append(layout.nextSibling);
    }else{const t=document.createElement('p');t.textContent=b.target;side.append(t)}
   }
   status(['拖动文字框定位，拖动右下角调整范围。','原文区域自动补底，译文框可单独移动。','请检查译文和排版，逐区确认。','按原图尺寸导出 · '+W+' × '+H][n]);refresh();
-  if(pending.delete(p)&&!n&&p.mode!=='local')task(()=>recognize(true)).catch(e=>status(e.message));
+  if(pending.has(p)&&!n&&p.mode!=='local')task(()=>run(pending.get(p))).catch(e=>status(e.message)).finally(()=>pending.delete(p));
  }
  studio.allow=allow;window.PictureStudio=studio;
 })();

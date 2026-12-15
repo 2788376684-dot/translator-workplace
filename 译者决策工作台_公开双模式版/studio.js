@@ -3,6 +3,8 @@
 const q=s=>document.querySelector(s),app=q('.app');
 if(!app||!q('.studio-head'))return;
 const icons={
+ railFocus:['专注编辑','M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'],
+ railNext:['下一条待审','M4 5h16M4 11h8M4 17h6m5-3 4 4-4 4'],
  openSettings:['项目设置','M4 7h16M4 17h16M9 4v6m6 4v6'],
  importBackup:['导入项目','M3 7V5h7l2 2h9v13H3V7M12 10v7m-3-3 3 3 3-3'],
  openKnowledge:['知识库','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14'],
@@ -40,7 +42,7 @@ function mount(){
  for(const evt of ['pointerover','focusin'])side.addEventListener(evt,info);
  for(const evt of ['pointerout','focusout','click'])side.addEventListener(evt,()=>tip.hidden=true);
  function refresh(){
-  for(const key of ['openSettings','importBackup','openKnowledge','backupProject','quickOCR'])icon(q('#'+key),key);
+  for(const key of ['railFocus','railNext','openSettings','importBackup','openKnowledge','backupProject','quickOCR'])icon(q('#'+key),key);
   icon(q('.tw-recovery-shortcut'),'recovery');icon(q('#workspaceCloud a'),'workspaceAccount');
   const active=q('#th-top-flow .active');
   if(active)flow.style.setProperty('--active',Array.from(flow.children).indexOf(active));

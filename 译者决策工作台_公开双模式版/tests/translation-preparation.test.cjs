@@ -48,3 +48,14 @@ test('a selected knowledge chunk is excluded after it is archived or deleted',()
  const archived=structuredClone(lib);archived.files[0].status='archived';archived.files[0].blocks.forEach(b=>b.status='archived');
  assert.deepEqual(prep.evidence(p,[archived],knowledge),[]);
 });
+
+test('a selected public URL works without an abstract and can be deselected',()=>{
+ const p=project();
+ p.preparation.briefConfirmed=true;
+ const ref={id:'public',title:'AI research',url:'https://example.org/ai',enabled:true};
+ p.preparation.references=[ref];
+ assert.equal(prep.ready(p,[],knowledge),'');
+ assert.equal(prep.evidence(p,[],knowledge)[0].url,ref.url);
+ ref.enabled=false;
+ assert.deepEqual(prep.evidence(p,[],knowledge),[]);
+});
